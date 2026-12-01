@@ -2,8 +2,9 @@
 
 40대 유부남·아빠·직장인 썰툰 쇼츠용 **오늘의 소재 후보**를 매일 아침 모아 주는 0원 웹앱입니다.
 
-- 웹앱: <https://twinspapa84.github.io/shorts-radar/>
-- 수집 주기: 매일 **KST 07:30** (GitHub Actions, `30 22 * * *`) · 수동 실행 가능
+- 웹앱(현재 운영 주소): <https://twinspapa84.github.io/shorts-maker/radar/>
+- 본체 저장소: <https://github.com/twinspapa84/shorts-radar>
+- 수집 주기: 매일 **KST 07:30** (Pickle 예약 작업이 실행·커밋. GitHub Actions 워크플로 원본은 `workflow_templates/daily_radar.yml`)
 - 서버·유료 API 없음. GitHub Actions + GitHub Pages 만 사용합니다.
 
 ## 쓰는 법 (아이폰)
