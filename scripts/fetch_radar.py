@@ -68,7 +68,8 @@ BLOCK_HEAVY = [
     "성추행", "학대", "가정폭력", "자살", "극단적", "투신", "시위", "집회", "파업",
     "구속", "체포", "기소", "재판", "선고", "징역", "벌금", "고소", "소송", "횡령",
     "배임", "논란", "의혹", "규탄", "성명서", "청원", "폭행", "죽음", "응급실",
-    "중태", "사고사", "익사", "추락", "붕괴", "폭발", "부부관계", "성관계",
+    "중태", "사고사", "익사", "추락", "붕괴", "폭발", "부부관계", "성관계", "유언장",
+    "떠난 아빠", "장례", "빈소",
 ]
 BLOCK_POLITICS = [
     "대통령", "국회", "검찰", "탄핵", "선거", "여당", "야당", "정부", "장관", "의원",
@@ -79,6 +80,7 @@ BLOCK_ENT = [
     "아이돌", "걸그룹", "보이그룹", "컴백", "앨범", "콘서트", "열애", "결별", "소속사",
     "시청률", "예능", "드라마", "배우", "가수", "연예인", "팬미팅", "데뷔", "복귀",
     "무대", "직캠", "팬덤", "멤버", "그룹", "라방", "아이브", "리센느", "카리나",
+    "마운자로", "비만약", "다이어트약", "포미닛", "본캐부캐",
 ]
 BLOCK_MONEY = [
     "증시", "코스피", "코스닥", "환율", "금리", "부동산", "청약", "재건축", "집값",
@@ -108,7 +110,16 @@ SIGN_ASK = ["조언", "어떻게", "어때", "맞나", "인가요", "할까요",
 
 # 짧은 키워드가 다른 단어 안에서 잡히는 오탐 방지 (아이브·아이템 등)
 MASK_WORDS = ["아이브", "아이유", "아이폰", "아이템", "아이돌", "아이콘", "아이스",
-              "딸기", "아들래미", "애플", "애니메이션", "회사원", "가족여행"]
+              "딸기", "아들래미", "애플", "애니메이션", "회사원", "가족여행",
+              "아이러니", "아이디어", "아이디", "아이큐", "아이언"]
+# 짧은 키워드가 더 긴 단어 안에서 잡히는 경우 (장인 ← 직장인·사장인)
+KW_MASK = {
+    "장인": ["직장인", "사장인", "회장인", "공장인", "환경인", "노장인", "대장인"],
+    "아이": ["아이브", "아이유", "아이폰", "아이템", "아이돌", "아이콘", "아이스",
+             "아이러니", "아이디어", "아이디", "아이큐", "아이언"],
+    "딸": ["딸기"],
+    "가족": ["가족여행"],
+}
 
 # 썰 다운 글감임을 알려주는 신호
 STORY_WORDS = [("썰", 5), ("사연", 5), ("실화", 4), ("어이없", 5), ("황당", 5),
@@ -289,7 +300,7 @@ def fetch_clien():
         out.append({
             "title": title,
             "url": href,
-            "summary": "클리앙 모두의공원",
+            "summary": "",
             "published": parse_kst((date.group(1).strip() + " +0900") if date else ""),
             "comments": int(cmt.group(1)) if cmt else 0,
             "views": views,
@@ -408,6 +419,15 @@ def count_signals(low, words, per=2, cap=8):
     return min(len(hits) * per, cap), hits
 
 
+def kw_hit(word, low):
+    """키워드가 다른 단어의 일부로 잘못 걸리지 않게 확인한다."""
+    text = low
+    for comp in KW_MASK.get(word, []):
+        if comp in text:
+            text = text.replace(comp, " ")
+    return word in text
+
+
 def mask_false_positive(low):
     for w in MASK_WORDS:
         if w in low:
@@ -429,13 +449,13 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
     for cat, words in KEYWORDS.items():
         s = 0
         for w, weight in words:
-            if w in low:
+            if kw_hit(w, low):
                 s += weight
                 matched.append(w)
         cat_scores[cat] = s
     best_cat = max(cat_scores.values() or [0])
     category = max(cat_scores, key=lambda c: cat_scores[c]) if cat_scores else "기타"
-    if best_cat < 4:
+    if best_cat < 2:
         category = "기타"
 
     story_score = sum(w for word, w in STORY_WORDS if word in low)
@@ -450,11 +470,15 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
         signal += 2
 
     # 장르에 안 걸리고 썰 신호도 약하면 뺀다
-    if best_cat < 4 and story_score < 4 and signal < 4:
+    if best_cat < 3 and story_score < 3 and signal < 8:
         return None
     # 기사·트렌드는 훨씬 엄격하게 (인칭 썰이 아님)
-    if source_key in NEWS_SOURCES and (best_cat < 9 or signal < 2):
-        return None
+    if source_key in NEWS_SOURCES:
+        if best_cat < 8:
+            return None
+        # 한 달 넘은 기사는 지금 떡밥이 아니다
+        if published and (now - published).days > 30:
+            return None
 
     score = 10.0 + SOURCE_BIAS.get(source_key, 0) + best_cat * 1.1 + story_score * 1.4 + signal * 1.8
     if best_cat >= 9:
@@ -470,12 +494,14 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
             score += 3
         elif hours <= 72:
             score += 1
+        elif hours > 336:
+            score -= 8
         elif hours > 240:
             score -= 4
 
     tags = []
     for words, tag in ANGLE_TAGS:
-        if any(w in low for w in words) and tag not in tags:
+        if any(kw_hit(w, low) for w in words) and tag not in tags:
             tags.append(tag)
     tags = tags[:3]
 
@@ -486,6 +512,27 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
         "matched": sorted(set(matched))[:6],
         "signal": signal,
     }
+
+
+def fetch_page_summary(url):
+    """원문 페이지의 og:description/description에서 한 줄 요약을 가져온다."""
+    try:
+        page = http_get(url, timeout=12)
+    except Exception:
+        return ""
+    pats = [
+        r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\'](.*?)["\']',
+        r'<meta[^>]+content=["\'](.*?)["\'][^>]+property=["\']og:description["\']',
+        r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']',
+    ]
+    for pat in pats:
+        m = re.search(pat, page, re.S | re.I)
+        if m:
+            text = html.unescape(strip_tags(m.group(1))).strip()
+            text = re.sub(r"\s+", " ", text)
+            if len(text) >= 20:
+                return text[:170]
+    return ""
 
 
 def clean_title(t):
@@ -580,7 +627,7 @@ def main():
                 low = mask_false_positive((title + " " + (it.get("summary") or "")).lower())
                 if any(w in low for w in BLOCK_ALL):
                     continue
-                cat_scores = {c: sum(w for word, w in ws if word in low) for c, ws in KEYWORDS.items()}
+                cat_scores = {c: sum(w for word, w in ws if kw_hit(word, low)) for c, ws in KEYWORDS.items()}
                 best = max(cat_scores.values() or [0])
                 if best < 4:
                     continue
@@ -674,6 +721,19 @@ def main():
     if not picked:
         log("수집된 소재가 없습니다. 기존 radar.json을 유지합니다.")
         return 1
+
+    # 요약이 없는 카드는 원문 페이지에서 한 줄 설명을 가져와 채운다
+    filled = 0
+    for c in picked:
+        if filled >= 8:
+            break
+        if c["summary"] and len(c["summary"]) >= 15:
+            continue
+        text = fetch_page_summary(c["url"])
+        if text:
+            c["summary"] = text
+            filled += 1
+        time.sleep(0.2)
 
     items = []
     for c in picked:
