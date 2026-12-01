@@ -87,7 +87,7 @@ BLOCK_ENT = [
 BLOCK_MONEY = [
     "증시", "코스피", "코스닥", "환율", "금리", "부동산", "청약", "재건축", "집값",
     "수출", "수입", "달러", "한은", "한국은행", "잠정", "GDP", "경상수지", "무역수지",
-    "물량", "지수", "통계청", "소비자물가",
+    "물량", "지수", "통계청", "소비자물가", "주식", "투자", "코인", "수익률", "펀드",
     "비트코인", "코인", "주가", "공모주", "IPO", "펀드", "증권", "회장", "재벌",
 ]
 BLOCK_MEDIA = [
@@ -478,7 +478,7 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
         return None
     # 기사·트렌드는 훨씬 엄격하게 (인칭 썰이 아님)
     if source_key in NEWS_SOURCES:
-        if best_cat < 8:
+        if best_cat < 6:
             return None
         # 한 달 넘은 기사는 지금 떡밥이 아니다
         if published and (now - published).days > 30:
@@ -576,10 +576,24 @@ def build_why(item):
     return " · ".join(bits) if bits else "오늘 새로 올라온 글"
 
 
+def load_previous_urls(now):
+    """어제 이미 올렸던 소재는 순위를 낮춰 새 소재가 앞에 오게 한다(같은 날 재실행은 제외)."""
+    try:
+        with open(OUT_PATH, encoding="utf-8") as f:
+            prev = json.load(f)
+        prev_day = (prev.get("generated_at") or "")[:10]
+        if prev_day == now.strftime("%Y-%m-%d"):
+            return set()
+        return {it.get("url") for it in prev.get("items", []) if it.get("url")}
+    except Exception:
+        return set()
+
+
 def main():
     now = datetime.now(KST)
     candidates = []
     stats = []
+    previous_urls = load_previous_urls(now)
 
     for key, label, fn, cap in SOURCES:
         try:
@@ -595,6 +609,8 @@ def main():
                 if not scored:
                     continue
                 scored["relaxed"] = False
+                if it.get("url") in previous_urls:
+                    scored["score"] = round(scored["score"] - 12, 1)
                 candidates.append({
                     "source_key": key,
                     "source": name,
@@ -738,6 +754,8 @@ def main():
             c["summary"] = text
             filled += 1
         time.sleep(0.2)
+
+    picked.sort(key=lambda c: -c["score"])
 
     items = []
     for c in picked:
