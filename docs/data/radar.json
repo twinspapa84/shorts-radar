@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-01T18:25:17+09:00",
- "generated_label": "2026-12-01 18:25 KST",
+ "generated_at": "2026-12-01T18:26:34+09:00",
+ "generated_label": "2026-12-01 18:26 KST",
  "count": 10,
  "sources": [
   {
    "name": "뽐뿌 자유게시판",
    "ok": true,
-   "collected": 0
+   "collected": 1
   },
   {
    "name": "뽐뿌 유머게시판",
@@ -16,7 +16,7 @@
   {
    "name": "클리앙 모두의공원",
    "ok": true,
-   "collected": 5
+   "collected": 4
   },
   {
    "name": "보배드림 베스트",
@@ -26,7 +26,7 @@
   {
    "name": "구글 뉴스 사연",
    "ok": true,
-   "collected": 0
+   "collected": 1
   },
   {
    "name": "구글 트렌드",
@@ -57,12 +57,12 @@
    "source": "뽐뿌 유머게시판",
    "url": "https://www.ppomppu.co.kr/zboard/view.php?id=humor&no=796197",
    "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
-   "why": "배달 키워드 · 댓글 361",
+   "why": "배달 키워드 · 댓글 419",
    "category": "소비·일상",
    "tags": [
     "생활 밀착"
    ],
-   "comments": 361,
+   "comments": 419,
    "views": 0,
    "published": "2026-12-01 18:03",
    "score": 47.3
@@ -105,15 +105,15 @@
    "source": "보배드림 베스트",
    "url": "https://www.bobaedream.co.kr/view?code=best&No=1051367&vdate=",
    "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
-   "why": "진상 키워드 · 댓글 42",
+   "why": "진상 키워드 · 댓글 43",
    "category": "직장·사회",
    "tags": [
     "일상 썰"
    ],
-   "comments": 42,
+   "comments": 43,
    "views": 0,
    "published": "",
-   "score": 36.7
+   "score": 36.8
   },
   {
    "id": "48b0d2e458",
@@ -121,13 +121,13 @@
    "source": "클리앙 모두의공원",
    "url": "https://www.clien.net/service/board/park/19300855?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
    "summary": "배달 플랫폼 중 프로모션이 가장 낫다 생각했는데...실제 가격차이는 500원 뿐이지만 1인분 시켜먹기엔 또 은근 부담이 생기는군요.",
-   "why": "배달·배달비·쿠팡 키워드 · 댓글 3 · 조회 2,509",
+   "why": "배달·배달비·쿠팡 키워드 · 댓글 3 · 조회 2,510",
    "category": "소비·일상",
    "tags": [
     "생활 밀착"
    ],
    "comments": 3,
-   "views": 2509,
+   "views": 2510,
    "published": "",
    "score": 32.7
   },
@@ -137,13 +137,13 @@
    "source": "클리앙 모두의공원",
    "url": "https://www.clien.net/service/board/park/19300865?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
    "summary": "많으신 듯합니다 반대로 위로할 수 없다는 분들이 더 많이 계신듯 하고요 저는 솔직히 저런 경우를 위로하는 쪽에 해당하는 사람입니다 저의 경우가 위 사례와 비슷하기 때문일까요? 솔직히 말씀드리자면 그렇습니다 비슷합니다 요즘 솔직하지 못한 사람이 많은데 저는 솔직히 말하겠습니다 정확히 저 사례는 아니지만 최",
-   "why": "부부 키워드 · 댓글 68 · 조회 3,894",
+   "why": "부부 키워드 · 댓글 68 · 조회 3,898",
    "category": "부부·가족",
    "tags": [
     "일상 썰"
    ],
    "comments": 68,
-   "views": 3894,
+   "views": 3898,
    "published": "",
    "score": 31.0
   },
@@ -164,20 +164,20 @@
    "score": 21.7
   },
   {
-   "id": "2e13204615",
-   "title": "11월 수출 잠정 1,216.4억 달러, 한은 가격·물량 지수는 10월분까지",
-   "source": "클리앙 모두의공원",
-   "url": "https://www.clien.net/service/board/park/19300856?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
-   "summary": "산업통상자원부와 관세청이 2026년 12월 1일 오전 9시(한국시간) 발표한 11월 수출입 잠정치입니다. 11월 수출 1,216.4억 달러, 전년 동월 대비 +100.2%, 월간 역대 최대입니다. 같은 잠정치 기준 9월은 1,213억 달러, 10월은 1,154억 달러입니다. 수입 730.3억 달러(+42",
-   "why": "가격 키워드 · 댓글 1 · 조회 718",
-   "category": "소비·일상",
+   "id": "db64422ee1",
+   "title": "베프와 불륜 저지른 아빠…딸도 친구 아버지와 ‘맞불륜’ 충격 사연 (탐비)",
+   "source": "구글 뉴스 사연",
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1mdTRqdG5sTGF6OGlHMldrSU80c19TRnZ5QUtsNlV3N1JyaXMwdjhIektQM21VUmR0U2lySk1jRzVqbGRMSDV4cnZMWHVOcVBjZUk1SGxfU2V0cEJyV2fSAWNBVV95cUxQSi1iSHdPQnlhX3c2NWlZQ2E5aFhDaDNwamlZbE0yR2hZakx2TFQ1Y1NSZWFjZXllN0Z3ZzVRa1k3UlFDTzFJZW5zVml5YlQwRHJWdlk2MHB4WjZXaTI4dDRpQ00?oc=5",
+   "summary": "베프와 불륜 저지른 아빠…딸도 친구 아버지와 ‘맞불륜’ 충격 사연 (탐비) 스포츠경향",
+   "why": "딸·아빠 키워드",
+   "category": "부부·가족",
    "tags": [
-    "일상 썰"
+    "육아 현실"
    ],
-   "comments": 1,
-   "views": 718,
-   "published": "",
-   "score": 21.5
+   "comments": 0,
+   "views": 0,
+   "published": "2026-11-10 17:00",
+   "score": 18.0
   },
   {
    "id": "8cb4c96b56",
