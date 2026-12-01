@@ -283,25 +283,29 @@ document.querySelectorAll(".chip").forEach((c) => {
 });
 
 async function load(){
+  const bust = Date.now();
   const urls = [
-    "data/radar.json?t=" + Date.now(),
-    "https://raw.githubusercontent.com/twinspapa84/shorts-radar/main/docs/data/radar.json?t=" + Date.now()
+    "data/radar.json?t=" + bust,
+    "https://raw.githubusercontent.com/twinspapa84/shorts-radar/main/docs/data/radar.json?t=" + bust
   ];
-  let lastErr = null;
+  const got = [];
   for (const u of urls){
     try {
       const res = await fetch(u, {cache:"no-store"});
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      DATA = await res.json();
-      renderMeta();
-      return;
-    } catch(e){ lastErr = e; }
+      if (!res.ok) continue;
+      const j = await res.json();
+      if (j && j.items) got.push(j);
+    } catch(e){}
   }
-  try { throw lastErr } catch(e) {
-    $("#genAt").textContent = "데이터를 못 불러왔어요";
-    $("#list").innerHTML = '<div class="empty">radar.json을 못 읽었어요.<br />' +
-      '<a href="https://github.com/twinspapa84/shorts-radar/actions/workflows/daily_radar.yml" target="_blank" rel="noopener">Actions에서 한 번 실행</a>한 뒤 새로고침해 주세요.</div>';
+  if (got.length){
+    got.sort((a,b) => new Date(b.generated_at || 0) - new Date(a.generated_at || 0));
+    DATA = got[0];
+    renderMeta();
+    return;
   }
+  $("#genAt").textContent = "데이터를 못 불러왔어요";
+  $("#list").innerHTML = '<div class="empty">radar.json을 못 읽었어요.<br />' +
+    '잠시 뒤 새로고침하거나 <a href="https://github.com/twinspapa84/shorts-radar" target="_blank" rel="noopener">저장소</a>를 확인해 주세요.</div>';
 }
 
 function renderMeta(){
