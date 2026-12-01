@@ -3,6 +3,9 @@
 """
 트윈스파파 소재 레이더 — 매일 한국 공개 커뮤니티/뉴스에서 '40대 유부남 썰툰' 소재 후보를 모은다.
 
+원칙: 기사·사건·정치·연예는 걷어내고, 1인칭으로 터지는 웃기고 공감되는 썰
+      (부부·육아·직장·소비 반전담)에만 높은 점수를 준다.
+
 - 표준 라이브러리만 사용 (GitHub Actions 러너에서 추가 설치 없이 동작)
 - 소스 하나가 막히거나 형식이 바뀌어도 나머지로 계속 진행한다
 - 결과: docs/data/radar.json
@@ -27,58 +30,97 @@ TIMEOUT = 20
 OUT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "docs", "data", "radar.json")
 
-# ── 키워드 사전: 카테고리별 (단어, 가중치) ─────────────────────────────
+# ── 장르 키워드: 카테고리별 (단어, 가중치) ─────────────────────────────
 KEYWORDS = {
     "부부·가족": [
-        ("아내", 6), ("와이프", 6), ("마누라", 5), ("남편", 6), ("부부", 6), ("신혼", 5),
-        ("결혼", 4), ("이혼", 3), ("처가", 5), ("시댁", 5), ("장모", 5), ("장인", 4),
-        ("아들", 5), ("딸", 5), ("아이", 4), ("육아", 6), ("애기", 3), ("초등", 4),
-        ("학부모", 4), ("아빠", 5), ("엄마", 4), ("가족", 3), ("명절", 5), ("아내한테", 6),
-        ("애들", 3), ("아이들", 4), ("아들놈", 4), ("딸내미", 4), ("장가", 3),
-        ("집사람", 6), ("부인", 4), ("처남", 5), ("처형", 4), ("며느리", 5), ("사위", 4),
-        ("시어머니", 6), ("장인어른", 5), ("조카", 4), ("결혼식", 4), ("축의금", 5),
-        ("제사", 5), ("가사", 3), ("설거지", 4), ("빨래", 3), ("학원", 3), ("숙제", 3),
-        ("맞벌이", 6), ("전업주부", 6), ("신혼집", 5), ("아이 학교", 4), ("생일", 3),
+        ("아내", 6), ("와이프", 6), ("마누라", 6), ("남편", 6), ("부부", 6), ("신혼", 5),
+        ("결혼", 4), ("이혼", 3), ("처가", 5), ("시댁", 6), ("장모", 6), ("장인", 5),
+        ("아들", 5), ("딸", 5), ("아이", 4), ("육아", 6), ("초등", 4), ("학부모", 5),
+        ("아빠", 5), ("엄마", 4), ("가족", 3), ("명절", 6), ("아내한테", 6),
+        ("애들", 3), ("아이들", 4), ("집사람", 6), ("부인", 4), ("처남", 5), ("처형", 4),
+        ("며느리", 5), ("사위", 4), ("시어머니", 6), ("장인어른", 5), ("조카", 4),
+        ("결혼식", 4), ("축의금", 5), ("제사", 5), ("가사", 3), ("설거지", 4), ("빨래", 3),
+        ("학원", 3), ("숙제", 3), ("맞벌이", 6), ("전업주부", 6), ("신혼집", 5),
+        ("부모님", 3), ("장모님", 6), ("애한테", 4), ("아들놈", 4), ("딸내미", 4),
     ],
     "직장·사회": [
         ("회사", 5), ("직장", 6), ("상사", 6), ("부장", 5), ("과장", 4), ("팀장", 5),
         ("사장", 4), ("동료", 4), ("후배", 4), ("선배", 4), ("야근", 5), ("회식", 5),
         ("퇴사", 5), ("월급", 5), ("연봉", 5), ("승진", 4), ("알바", 4), ("손님", 4),
-        ("민원", 4), ("배달", 3), ("택배", 3), ("출근", 4), ("거래처", 4), ("면접", 4),
-        ("진상", 6), ("클레임", 5), ("사무실", 4), ("점장", 4), ("연차", 4), ("휴가", 3),
-        ("퇴근", 4), ("결재", 4), ("업무", 3), ("보고서", 3), ("계약서", 3), ("야근", 5),
+        ("민원", 4), ("출근", 4), ("거래처", 4), ("면접", 4), ("진상", 6), ("클레임", 5),
+        ("사무실", 4), ("점장", 4), ("연차", 4), ("휴가", 3), ("퇴근", 4), ("결재", 4),
+        ("업무", 3), ("보고서", 3), ("계약서", 3), ("사원", 3), ("대리", 3), ("인턴", 4),
     ],
     "소비·일상": [
         ("용돈", 6), ("비상금", 6), ("카드값", 6), ("적금", 4), ("대출", 4), ("지출", 4),
         ("가격", 3), ("할인", 3), ("마트", 3), ("편의점", 3), ("중고", 4), ("당근", 3),
-        ("리뷰", 3), ("환불", 4), ("장바구니", 3), ("월세", 3), ("관리비", 4),
-        ("핫딜", 2), ("지름", 3), ("구입", 2), ("물건", 2), ("사기당", 3),
-        ("퇴근길", 3), ("장보기", 3), ("코스트코", 3), ("다이소", 3), ("쿠팡", 2),
-        ("배송", 3), ("교환", 3), ("구독", 3), ("요금", 3), ("전기요금", 4), ("보험료", 4),
-        ("주차비", 4), ("세차", 3), ("기름값", 4), ("외식", 3), ("배달비", 4), ("통신비", 4),
+        ("리뷰", 3), ("환불", 4), ("장바구니", 3), ("관리비", 4), ("지름", 3), ("사기당", 3),
+        ("장보기", 3), ("코스트코", 3), ("다이소", 3), ("쿠팡", 2), ("배송", 3), ("교환", 3),
+        ("구독", 3), ("요금", 3), ("전기요금", 4), ("보험료", 4), ("주차비", 4), ("세차", 3),
+        ("기름값", 4), ("외식", 3), ("배달비", 4), ("통신비", 4), ("택배", 3), ("배달", 3),
     ],
 }
 
-# 썰 소재로 잘 안 맞는 것(정치·사건사고·연예·스포츠 등)은 걸러낸다
-BLOCK_WORDS = [
-    "대통령", "국회", "검찰", "탄핵", "선거", "여당", "야당", "정부", "장관", "의원",
-    "북한", "전쟁", "미사일", "사망", "숨져", "숨진", "시신", "살인", "마약", "음주운전",
-    "성폭행", "자살", "투표", "여론조사", "속보", "특검", "파업", "코스피", "환율",
-    "야구", "축구", "KBO", "올림픽", "월드컵", "아이돌", "걸그룹", "시청률", "예능",
-    "폭행", "죽음", "학대", "재판", "구속", "기소", "수사", "청약", "재건축", "부동산",
-    "증시", "비트코인", "코인 시세", "[단독]", "[속보]", "[영상]",
-    "회장", "증권", "공모주", "IPO", "앨범", "컴백", "걸그룹", "멤버", "콘서트",
-    "배우", "열애", "결별", "소속사", "출연", "방송인", "개그맨",
+# ── 걸러낼 것: 사건·정치·연예·증시·기사체 ────────────────────────────
+BLOCK_HEAVY = [
+    "사망", "숨져", "숨진", "시신", "살인", "피살", "변사", "교통사고", "화재", "지진",
+    "태풍", "홍수", "실종", "부상", "중상", "참사", "전쟁", "테러", "마약", "성폭행",
+    "성추행", "학대", "가정폭력", "자살", "극단적", "투신", "시위", "집회", "파업",
+    "구속", "체포", "기소", "재판", "선고", "징역", "벌금", "고소", "소송", "횡령",
+    "배임", "논란", "의혹", "규탄", "성명서", "청원", "폭행", "죽음", "응급실",
+    "중태", "사고사", "익사", "추락", "붕괴", "폭발",
 ]
+BLOCK_POLITICS = [
+    "대통령", "국회", "검찰", "탄핵", "선거", "여당", "야당", "정부", "장관", "의원",
+    "정당", "국힘", "민주당", "총리", "청와대", "대선", "총선", "북한", "미사일",
+    "여론조사", "특검", "공수처", "법안", "예산안", "정책",
+]
+BLOCK_ENT = [
+    "아이돌", "걸그룹", "보이그룹", "컴백", "앨범", "콘서트", "열애", "결별", "소속사",
+    "시청률", "예능", "드라마", "배우", "가수", "연예인", "팬미팅", "데뷔", "복귀",
+    "무대", "직캠", "팬덤", "멤버", "그룹",
+]
+BLOCK_MONEY = [
+    "증시", "코스피", "코스닥", "환율", "금리", "부동산", "청약", "재건축", "집값",
+    "비트코인", "코인", "주가", "공모주", "IPO", "펀드", "증권", "회장", "재벌",
+]
+BLOCK_MEDIA = [
+    "특보", "속보", "단독", "종합", "브리핑", "인터뷰", "발표했다", "밝혔다", "밝혀져",
+    "조사 결과", "전문가", "칼럼", "사설", "기자", "앵커", "통신", "알려졌다", "[단독]",
+    "[속보]", "[영상]", "[포토]", "[그래픽]",
+]
+BLOCK_TECH = [
+    "코딩", "개발자", "서버", "아이폰", "갤럭시", "안드로이드", "ios", "업데이트",
+    "와이파이", "공유기", "그래픽카드", "cpu", "gpu", "게임", "스팀", "콘솔", "렌더",
+]
+BLOCK_ALL = BLOCK_HEAVY + BLOCK_POLITICS + BLOCK_ENT + BLOCK_MONEY + BLOCK_MEDIA + BLOCK_TECH
+
+# ── 썰 신호 ─────────────────────────────────────────────────────────
+SIGN_FIRST_PERSON = ["내가 ", "나는 ", "나도 ", "우리 ", "우리집", "저는 ", "제가 ",
+                     "와이프가", "아내가", "남편이", "아들이", "딸이", "애가 ", "회사에서",
+                     "상사가", "팀장이", "부장이", "형이 ", "누나가", "동생이"]
+SIGN_SPEECH = ["했는데", "하더라", "더라", "잖아", "거든", "했음", "였음", "길래",
+               "더니", "는데", "니까", "했다가", "했더니", "하려다", "했대", "래요"]
+SIGN_REACTION = ["ㅋㅋ", "ㅎㅎ", "ㄷㄷ", "웃기", "웃겨", "웃김", "황당", "어이없", "기가 차",
+                 "빡치", "빡침", "열받", "어처구니", "당황", "레전드", "실화"]
+SIGN_TWIST = ["알고보니", "결국", "근데", "그런데", "반전", "그래서", "결말", "알고 보니"]
+SIGN_ASK = ["조언", "어떻게", "어때", "맞나", "인가요", "할까요", "궁금", "고민"]
 
 # 썰 다운 글감임을 알려주는 신호
 STORY_WORDS = [("썰", 5), ("사연", 5), ("실화", 4), ("어이없", 5), ("황당", 5),
                ("레전드", 4), ("웃기", 4), ("웃긴", 4), ("빡치", 3), ("기가", 3),
                ("고민", 3), ("하소연", 5), ("결혼지옥", 5), ("기싸움", 5), ("난처", 4),
-               ("당황", 4), ("개빡", 4), ("빡침", 4), ("카톡", 2), ("단톡", 3)]
+               ("당황", 4), ("개빡", 4), ("빡침", 4), ("단톡", 3), ("조언", 4)]
+
+# 1인칭 썰이 터지는 커뮤니티에 가산점 (기사보다 위)
+SOURCE_BIAS = {
+    "ppomppu_free": 8.0, "ppomppu_humor": 4.0, "clien": 8.0, "bobae": 7.0,
+    "gnews": -6.0, "trends": -12.0,
+}
+NEWS_SOURCES = {"gnews", "trends"}
 
 ANGLE_TAGS = [
-    (["아내", "와이프", "마누라", "아내한테"], "아내와의 기싸움"),
+    (["아내", "와이프", "마누라", "아내한테", "집사람"], "아내와의 기싸움"),
     (["남편"], "남편 잔소리"),
     (["용돈", "비상금", "카드값"], "용돈·비상금 봉변"),
     (["육아", "아들", "딸", "아이", "애들", "초등", "학부모"], "육아 현실"),
@@ -124,7 +166,6 @@ def parse_rss(xml_text):
     try:
         root = ET.fromstring(xml_text.encode("utf-8") if isinstance(xml_text, str) else xml_text)
     except ET.ParseError:
-        # 일부 피드는 & 등이 escape 안 되어 있어 실패 → 정규식 폴백
         for block in re.findall(r"<item>(.*?)</item>", xml_text, re.S):
             def pick(tag):
                 m = re.search(r"<%s[^>]*>(.*?)</%s>" % (tag, tag), block, re.S)
@@ -166,7 +207,7 @@ def parse_rss(xml_text):
 
 
 def parse_kst(raw, fallback_days=1):
-    """RSS 날짜 문자열 → KST datetime. 실패하면 지금."""
+    """RSS 날짜 문자열 → KST datetime. 실패하면 None."""
     if not raw:
         return None
     from email.utils import parsedate_to_datetime
@@ -193,7 +234,7 @@ def fetch_ppomppu(board_id, label):
     url = "https://www.ppomppu.co.kr/rss.php?id=%s" % board_id
     items = parse_rss(http_get(url))
     out = []
-    for it in items[:30]:
+    for it in items[:40]:
         m = re.search(r"\[(\d+)\|(\d+)\|(\d+)\|(\d+)\]", it.get("hits", ""))
         reactions = int(m.group(2)) if m else 0
         out.append({
@@ -219,7 +260,7 @@ def fetch_ppomppu_humor():
 def fetch_clien():
     out = []
     blocks = []
-    for p in (1, 2):
+    for p in (1, 2, 3):
         try:
             page = http_get("https://www.clien.net/service/board/park?&po=%d" % p)
         except Exception:
@@ -274,31 +315,27 @@ def fetch_bobae():
             href, title = m.group(1), html.unescape(m.group(2))
         if not title:
             continue
-        cat = re.search(r'<td class="category"[^>]*>.*?>([^<]+)</a>', block, re.S)
         cmt = re.search(r'totreply">(\d+)<', block)
         rec = re.search(r'class="recomm">\s*(?:<font[^>]*>)?\s*(\d+)', block)
         views = re.search(r'class="count"[^>]*>\s*(\d+)', block)
         out.append({
             "title": title.strip(),
             "url": "https://www.bobaedream.co.kr" + href,
-            "summary": strip_tags(cat.group(1)) + " · 보배드림 베스트" if cat else "보배드림 베스트",
+            "summary": "",
             "published": None,
             "comments": int(cmt.group(1)) if cmt else 0,
             "views": int(views.group(1)) if views else 0,
             "reactions": int(rec.group(1)) if rec else 0,
-            "board": strip_tags(cat.group(1)) if cat else "",
         })
     return "보배드림 베스트", out
 
 
-# ── 소스 4: 구글 뉴스 '사연' 검색 (RSS) ─────────────────────────
+# ── 소스 5: 구글 뉴스 '사연' 검색 (RSS) ─────────────────────────
 NEWS_QUERIES = [
-    "부부 갈등 OR 아내 OR 남편",
-    "육아 OR 아빠 OR 학부모",
-    "직장인 OR 회사생활 OR 퇴사",
-    "용돈 OR 비상금 OR 생활비",
-    "사연 OR 하소연 OR 고민 상담",
-    "시어머니 OR 장모 OR 명절",
+    "부부 갈등 OR 아내 OR 남편 사연",
+    "육아 OR 아빠 OR 학부모 사연",
+    "직장인 OR 회사생활 OR 퇴사 사연",
+    "용돈 OR 비상금 OR 생활비 사연",
 ]
 
 
@@ -332,7 +369,7 @@ def fetch_gnews():
     return "구글 뉴스 사연", out
 
 
-# ── 소스 5: 구글 트렌드 한국 (RSS) ─────────────────────────────
+# ── 소스 6: 구글 트렌드 한국 (RSS) ─────────────────────────────
 def fetch_trends():
     items = parse_rss(http_get("https://trends.google.com/trending/rss?geo=KR"))
     out = []
@@ -348,37 +385,36 @@ def fetch_trends():
                 "comments": 0, "views": 0,
                 "traffic": it.get("traffic", ""),
             })
-        else:
-            out.append({
-                "title": it["title"],
-                "url": "https://trends.google.com/trending?geo=KR",
-                "summary": "실시간 인기 검색어",
-                "published": parse_kst(it.get("date", "")),
-                "comments": 0, "views": 0,
-                "traffic": it.get("traffic", ""),
-            })
     return "구글 트렌드", out
 
 
 SOURCES = [
-    ("ppomppu_free", "뽐뿌 자유게시판", fetch_ppomppu_free, 4),
-    ("ppomppu_humor", "뽐뿌 유머게시판", fetch_ppomppu_humor, 3),
+    ("ppomppu_free", "뽐뿌 자유게시판", fetch_ppomppu_free, 5),
+    ("ppomppu_humor", "뽐뿌 유머게시판", fetch_ppomppu_humor, 4),
     ("clien", "클리앙 모두의공원", fetch_clien, 4),
-    ("bobae", "보배드림 베스트", fetch_bobae, 2),
-    ("gnews", "구글 뉴스 사연", fetch_gnews, 5),
-    ("trends", "구글 트렌드", fetch_trends, 2),
+    ("bobae", "보배드림 베스트", fetch_bobae, 4),
+    ("gnews", "구글 뉴스 사연", fetch_gnews, 3),
+    ("trends", "구글 트렌드", fetch_trends, 1),
 ]
 
 
 # ── 점수·분류 ────────────────────────────────────────────────
-def score_item(title, summary, comments, views, published, now, strict=True):
+def count_signals(low, words, per=2, cap=8):
+    hits = [w for w in words if w in low]
+    return min(len(hits) * per, cap), hits
+
+
+def score_item(title, summary, comments, views, reactions, published, now, source_key):
     text = (title + " " + summary)
     low = text.lower()
-    if any(w in low for w in BLOCK_WORDS):
+
+    # 사건·정치·연예·증시·기사체·IT는 아예 후보에서 뺀다
+    if any(w in low for w in BLOCK_ALL):
+        return None
+    if len(title) < 8 or len(title) > 70:
         return None
 
-    cat_scores = {}
-    matched = []
+    cat_scores, matched = {}, []
     for cat, words in KEYWORDS.items():
         s = 0
         for w, weight in words:
@@ -386,36 +422,45 @@ def score_item(title, summary, comments, views, published, now, strict=True):
                 s += weight
                 matched.append(w)
         cat_scores[cat] = s
+    best_cat = max(cat_scores.values() or [0])
+    category = max(cat_scores, key=lambda c: cat_scores[c]) if cat_scores else "기타"
+    if best_cat < 4:
+        category = "기타"
 
     story_score = sum(w for word, w in STORY_WORDS if word in low)
-    best_cat = max(cat_scores.values() or [0])
 
-    # 장르에 안 걸리는 글은 후보에서 뺀다(정치·연예·일반 잡담 차단)
-    gate = 5 if strict else 3
-    if best_cat < gate and story_score < gate:
+    fp, _ = count_signals(low, SIGN_FIRST_PERSON, 2, 8)
+    sp, _ = count_signals(low, SIGN_SPEECH, 2, 6)
+    rc, _ = count_signals(low, SIGN_REACTION, 2, 6)
+    tw, _ = count_signals(low, SIGN_TWIST, 2, 4)
+    ask, _ = count_signals(low, SIGN_ASK, 3, 6)
+    signal = fp + sp + rc + tw + ask
+    if "?" in title:
+        signal += 2
+
+    # 장르에 안 걸리고 썰 신호도 약하면 뺀다
+    if best_cat < 4 and story_score < 4 and signal < 4:
+        return None
+    # 기사·트렌드는 훨씬 엄격하게 (인칭 썰이 아님)
+    if source_key in NEWS_SOURCES and (best_cat < 9 or signal < 2):
         return None
 
-    score = 10 + best_cat + story_score
-    if best_cat >= 5:
-        score += 4  # 확실히 우리 장르
-    if "?" in title or "ㄷㄷ" in text or "ㅋㅋ" in text:
-        score += 2
-    score += min(comments, 200) / 12.0
-    score += min(views, 20000) / 4000.0
+    score = 10.0 + SOURCE_BIAS.get(source_key, 0) + best_cat * 1.1 + story_score * 1.4 + signal * 1.8
+    if best_cat >= 9:
+        score += 4
+    score += min(comments, 300) / 12.0
+    score += min(views, 30000) / 5000.0
+    score += min(reactions or 0, 100) / 10.0
     if published:
         hours = (now - published).total_seconds() / 3600.0
         if hours <= 6:
-            score += 6
+            score += 5
         elif hours <= 24:
-            score += 4
+            score += 3
         elif hours <= 72:
             score += 1
         elif hours > 240:
             score -= 4
-
-    category = max(cat_scores, key=lambda c: cat_scores[c]) if cat_scores else "기타"
-    if max(cat_scores.values() or [0]) < 5:
-        category = "기타"
 
     tags = []
     for words, tag in ANGLE_TAGS:
@@ -428,6 +473,7 @@ def score_item(title, summary, comments, views, published, now, strict=True):
         "category": category,
         "tags": tags,
         "matched": sorted(set(matched))[:6],
+        "signal": signal,
     }
 
 
@@ -444,7 +490,7 @@ def bigrams(s):
     return {s[i:i + 2] for i in range(len(s) - 1)}
 
 
-def similar(a, b, thresh=0.55):
+def similar(a, b, thresh=0.5):
     A, B = bigrams(a), bigrams(b)
     if not A or not B:
         return False
@@ -482,7 +528,8 @@ def main():
                 if len(title) < 6:
                     continue
                 scored = score_item(title, it.get("summary", ""), it.get("comments", 0),
-                                    it.get("views", 0), it.get("published"), now)
+                                    it.get("views", 0), it.get("reactions", 0),
+                                    it.get("published"), now, key)
                 if not scored:
                     continue
                 scored["relaxed"] = False
@@ -506,10 +553,10 @@ def main():
             stats.append({"name": label, "ok": False, "collected": 0, "error": str(e)[:120]})
             log("[SKIP] %s: %s" % (label, e))
 
-    # 장르 후보가 10건에 못 미치면 기준을 조금 풀어 한 번 더 훑는다
+    # 장르 후보가 적으면 기준을 조금 풀어 한 번 더 훑는다 (커뮤니티만)
     if len(candidates) < 10:
         for key, label, fn, cap in SOURCES:
-            if key not in ("ppomppu_free", "ppomppu_humor", "bobae", "clien"):
+            if key in NEWS_SOURCES:
                 continue
             try:
                 name, items = fn()
@@ -517,11 +564,19 @@ def main():
                 continue
             for it in items:
                 title = clean_title(it.get("title") or "")
-                if len(title) < 6:
+                if len(title) < 8:
+                    continue
+                low = (title + " " + (it.get("summary") or "")).lower()
+                if any(w in low for w in BLOCK_ALL):
+                    continue
+                cat_scores = {c: sum(w for word, w in ws if word in low) for c, ws in KEYWORDS.items()}
+                best = max(cat_scores.values() or [0])
+                if best < 4:
                     continue
                 scored = score_item(title, it.get("summary", ""), it.get("comments", 0),
-                                    it.get("views", 0), it.get("published"), now, strict=False)
-                if not scored or scored.get("category") == "기타":
+                                    it.get("views", 0), it.get("reactions", 0),
+                                    it.get("published"), now, key)
+                if not scored or scored["category"] == "기타":
                     continue
                 scored["relaxed"] = True
                 candidates.append({
@@ -533,43 +588,63 @@ def main():
                     "traffic": it.get("traffic", ""), **scored,
                 })
 
-    # 중복 제거 (제목 앞부분 기준)
+    # 중복 제거 + 커뮤니티 썰 우선, 기사는 보충용으로만
     candidates.sort(key=lambda x: -x["score"])
     picked, seen_titles, seen_urls, per_source, per_cat = [], set(), set(), {}, {}
-    MAX_ITEMS = 14
-    for c in candidates:
+    MAX_ITEMS = 12
+    CAT_CAP = {"부부·가족": 6, "직장·사회": 6, "소비·일상": 4}
+    COMMUNITY_MIN, COMMUNITY_MAX = 6, 9
+
+    def acceptable(c):
         nt = norm_title(c["title"])[:24]
         if not nt or nt in seen_titles or c["url"] in seen_urls or c["category"] == "기타":
-            continue
+            return False
         if any(similar(c["title"], p["title"]) for p in picked):
-            continue
+            return False
         if per_source.get(c["source_key"], 0) >= c["cap"]:
-            continue
-        if per_cat.get(c["category"], 0) >= 7:
-            continue
-        seen_titles.add(nt)
+            return False
+        if per_cat.get(c["category"], 0) >= CAT_CAP.get(c["category"], 4):
+            return False
+        return True
+
+    def take(c):
+        seen_titles.add(norm_title(c["title"])[:24])
         seen_urls.add(c["url"])
         per_source[c["source_key"]] = per_source.get(c["source_key"], 0) + 1
         per_cat[c["category"]] = per_cat.get(c["category"], 0) + 1
         picked.append(c)
-        if len(picked) >= MAX_ITEMS:
+
+    # 1) 커뮤니티 썰부터 (최대 9건)
+    for c in candidates:
+        if c["source_key"] in NEWS_SOURCES:
+            continue
+        if acceptable(c):
+            take(c)
+        if len(picked) >= COMMUNITY_MAX:
             break
 
-    # 후보가 모자라면 남은 후보로 10건까지 더 채운다
-    if len(picked) < 10:
+    # 2) 기사·트렌드로 빈자리 채우기 (최대 12건)
+    for c in candidates:
+        if len(picked) >= MAX_ITEMS:
+            break
+        if c in picked:
+            continue
+        if acceptable(c):
+            take(c)
+
+    # 3) 커뮤니티가 적을 때만 제한을 풀어 더 채운다
+    if len(picked) < COMMUNITY_MIN:
         for c in candidates:
-            if c in picked:
+            if len(picked) >= MAX_ITEMS:
+                break
+            if c in picked or c["category"] == "기타":
                 continue
             nt = norm_title(c["title"])[:24]
-            if not nt or nt in seen_titles or c["url"] in seen_urls or c["category"] == "기타":
+            if not nt or nt in seen_titles or c["url"] in seen_urls:
                 continue
             if any(similar(c["title"], p["title"]) for p in picked):
                 continue
-            seen_titles.add(nt)
-            seen_urls.add(c["url"])
-            picked.append(c)
-            if len(picked) >= 12:
-                break
+            take(c)
 
     if not picked:
         log("수집된 소재가 없습니다. 기존 radar.json을 유지합니다.")
@@ -582,7 +657,7 @@ def main():
             "title": c["title"],
             "source": c["source"],
             "url": c["url"],
-            "summary": c["summary"] or "원문에서 사연을 확인해 6컷으로 풀어보세요.",
+            "summary": c["summary"] or "원문에서 사연 확인 후 6컷으로 풀어보세요.",
             "why": build_why(c),
             "category": c["category"],
             "tags": c["tags"] or ["일상 썰"],
