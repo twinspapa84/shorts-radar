@@ -68,17 +68,17 @@ BLOCK_HEAVY = [
     "성추행", "학대", "가정폭력", "자살", "극단적", "투신", "시위", "집회", "파업",
     "구속", "체포", "기소", "재판", "선고", "징역", "벌금", "고소", "소송", "횡령",
     "배임", "논란", "의혹", "규탄", "성명서", "청원", "폭행", "죽음", "응급실",
-    "중태", "사고사", "익사", "추락", "붕괴", "폭발",
+    "중태", "사고사", "익사", "추락", "붕괴", "폭발", "부부관계", "성관계",
 ]
 BLOCK_POLITICS = [
     "대통령", "국회", "검찰", "탄핵", "선거", "여당", "야당", "정부", "장관", "의원",
     "정당", "국힘", "민주당", "총리", "청와대", "대선", "총선", "북한", "미사일",
-    "여론조사", "특검", "공수처", "법안", "예산안", "정책",
+    "여론조사", "특검", "공수처", "법안", "예산", "심의", "국정", "여야", "정책",
 ]
 BLOCK_ENT = [
     "아이돌", "걸그룹", "보이그룹", "컴백", "앨범", "콘서트", "열애", "결별", "소속사",
     "시청률", "예능", "드라마", "배우", "가수", "연예인", "팬미팅", "데뷔", "복귀",
-    "무대", "직캠", "팬덤", "멤버", "그룹",
+    "무대", "직캠", "팬덤", "멤버", "그룹", "라방", "아이브", "리센느", "카리나",
 ]
 BLOCK_MONEY = [
     "증시", "코스피", "코스닥", "환율", "금리", "부동산", "청약", "재건축", "집값",
@@ -105,6 +105,10 @@ SIGN_REACTION = ["ㅋㅋ", "ㅎㅎ", "ㄷㄷ", "웃기", "웃겨", "웃김", "�
                  "빡치", "빡침", "열받", "어처구니", "당황", "레전드", "실화"]
 SIGN_TWIST = ["알고보니", "결국", "근데", "그런데", "반전", "그래서", "결말", "알고 보니"]
 SIGN_ASK = ["조언", "어떻게", "어때", "맞나", "인가요", "할까요", "궁금", "고민"]
+
+# 짧은 키워드가 다른 단어 안에서 잡히는 오탐 방지 (아이브·아이템 등)
+MASK_WORDS = ["아이브", "아이유", "아이폰", "아이템", "아이돌", "아이콘", "아이스",
+              "딸기", "아들래미", "애플", "애니메이션", "회사원", "가족여행"]
 
 # 썰 다운 글감임을 알려주는 신호
 STORY_WORDS = [("썰", 5), ("사연", 5), ("실화", 4), ("어이없", 5), ("황당", 5),
@@ -404,9 +408,16 @@ def count_signals(low, words, per=2, cap=8):
     return min(len(hits) * per, cap), hits
 
 
+def mask_false_positive(low):
+    for w in MASK_WORDS:
+        if w in low:
+            low = low.replace(w, " ")
+    return low
+
+
 def score_item(title, summary, comments, views, reactions, published, now, source_key):
     text = (title + " " + summary)
-    low = text.lower()
+    low = mask_false_positive(text.lower())
 
     # 사건·정치·연예·증시·기사체·IT는 아예 후보에서 뺀다
     if any(w in low for w in BLOCK_ALL):
@@ -566,7 +577,7 @@ def main():
                 title = clean_title(it.get("title") or "")
                 if len(title) < 8:
                     continue
-                low = (title + " " + (it.get("summary") or "")).lower()
+                low = mask_false_positive((title + " " + (it.get("summary") or "")).lower())
                 if any(w in low for w in BLOCK_ALL):
                     continue
                 cat_scores = {c: sum(w for word, w in ws if word in low) for c, ws in KEYWORDS.items()}
@@ -636,6 +647,20 @@ def main():
     if len(picked) < COMMUNITY_MIN:
         for c in candidates:
             if len(picked) >= MAX_ITEMS:
+                break
+            if c in picked or c["category"] == "기타":
+                continue
+            nt = norm_title(c["title"])[:24]
+            if not nt or nt in seen_titles or c["url"] in seen_urls:
+                continue
+            if any(similar(c["title"], p["title"]) for p in picked):
+                continue
+            take(c)
+
+    # 4) 그래도 10건이 안 되면 카테고리 제한까지 풀고 채운다
+    if len(picked) < 10:
+        for c in candidates:
+            if len(picked) >= 10:
                 break
             if c in picked or c["category"] == "기타":
                 continue

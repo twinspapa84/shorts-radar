@@ -283,20 +283,33 @@ document.querySelectorAll(".chip").forEach((c) => {
 });
 
 async function load(){
-  try {
-    const res = await fetch("data/radar.json?t=" + Date.now(), {cache:"no-store"});
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    DATA = await res.json();
-    $("#genAt").textContent = "🕖 " + (DATA.generated_label || "-") + " 갱신";
-    $("#srcs").innerHTML = (DATA.sources || [])
-      .map((s) => `<span class="srcdot ${s.ok ? "" : "bad"}">${s.ok ? "●" : "○"} ${esc(s.name)} ${s.ok ? s.collected : "실패"}</span>`)
-      .join("");
-    render();
-  } catch(e){
+  const urls = [
+    "data/radar.json?t=" + Date.now(),
+    "https://raw.githubusercontent.com/twinspapa84/shorts-radar/main/docs/data/radar.json?t=" + Date.now()
+  ];
+  let lastErr = null;
+  for (const u of urls){
+    try {
+      const res = await fetch(u, {cache:"no-store"});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      DATA = await res.json();
+      renderMeta();
+      return;
+    } catch(e){ lastErr = e; }
+  }
+  try { throw lastErr } catch(e) {
     $("#genAt").textContent = "데이터를 못 불러왔어요";
     $("#list").innerHTML = '<div class="empty">radar.json을 못 읽었어요.<br />' +
       '<a href="https://github.com/twinspapa84/shorts-radar/actions/workflows/daily_radar.yml" target="_blank" rel="noopener">Actions에서 한 번 실행</a>한 뒤 새로고침해 주세요.</div>';
   }
+}
+
+function renderMeta(){
+  $("#genAt").textContent = "🕖 " + (DATA.generated_label || "-") + " 갱신";
+  $("#srcs").innerHTML = (DATA.sources || [])
+    .map((s) => `<span class="srcdot ${s.ok ? "" : "bad"}">${s.ok ? "●" : "○"} ${esc(s.name)} ${s.ok ? s.collected : "실패"}</span>`)
+    .join("");
+  render();
 }
 load();
 </script>

@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-01T18:18:14+09:00",
- "generated_label": "2026-12-01 18:18 KST",
- "count": 12,
+ "generated_at": "2026-12-01T18:21:17+09:00",
+ "generated_label": "2026-12-01 18:21 KST",
+ "count": 10,
  "sources": [
   {
    "name": "뽐뿌 자유게시판",
    "ok": true,
-   "collected": 4
+   "collected": 2
   },
   {
    "name": "뽐뿌 유머게시판",
@@ -16,7 +16,7 @@
   {
    "name": "클리앙 모두의공원",
    "ok": true,
-   "collected": 9
+   "collected": 7
   },
   {
    "name": "보배드림 베스트",
@@ -97,7 +97,7 @@
    "comments": 42,
    "views": 0,
    "published": "",
-   "score": 36.6
+   "score": 36.7
   },
   {
    "id": "48b0d2e458",
@@ -105,15 +105,15 @@
    "source": "클리앙 모두의공원",
    "url": "https://www.clien.net/service/board/park/19300855?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
    "summary": "클리앙 모두의공원",
-   "why": "배달·배달비·쿠팡 키워드 · 댓글 3 · 조회 2,498",
+   "why": "배달·배달비·쿠팡 키워드 · 댓글 3 · 조회 2,506",
    "category": "소비·일상",
    "tags": [
     "생활 밀착"
    ],
    "comments": 3,
-   "views": 2498,
+   "views": 2506,
    "published": "",
-   "score": 32.6
+   "score": 32.7
   },
   {
    "id": "0f174478c1",
@@ -121,79 +121,33 @@
    "source": "클리앙 모두의공원",
    "url": "https://www.clien.net/service/board/park/19300865?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
    "summary": "클리앙 모두의공원",
-   "why": "부부 키워드 · 댓글 68 · 조회 3,883",
+   "why": "부부 키워드 · 댓글 68 · 조회 3,887",
    "category": "부부·가족",
    "tags": [
     "일상 썰"
    ],
    "comments": 68,
-   "views": 3883,
+   "views": 3887,
    "published": "",
    "score": 31.0
   },
   {
-   "id": "d6b54fde77",
-   "title": "아이브 5주년 유튜브 라방중 입니다",
-   "source": "뽐뿌 자유게시판",
-   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=freeboard&no=10207740",
-   "summary": "1만명 시청중 ㄱㄱㄱ",
-   "why": "아이 키워드 · 댓글 25",
-   "category": "부부·가족",
-   "tags": [
-    "육아 현실"
-   ],
-   "comments": 25,
-   "views": 0,
-   "published": "2026-12-01 18:14",
-   "score": 29.5
-  },
-  {
-   "id": "ce9ad2c038",
-   "title": "반도체 예산 심의에 카페 사장이랑 정형외과 의사는 도대체 왜 넣는건가요...?",
-   "source": "클리앙 모두의공원",
-   "url": "https://www.clien.net/service/board/park/19300813?od=T31&amp;po=3&amp;category=0&amp;groupCd=",
-   "summary": "클리앙 모두의공원",
-   "why": "사장 키워드 · 댓글 17 · 조회 2,934",
-   "category": "직장·사회",
-   "tags": [
-    "일상 썰"
-   ],
-   "comments": 17,
-   "views": 2934,
-   "published": "",
-   "score": 28.0
-  },
-  {
-   "id": "359c2236ed",
-   "title": "개인적으로 갖고싶은 안원잘부(리센느) 아이템",
-   "source": "클리앙 모두의공원",
-   "url": "https://www.clien.net/service/board/park/19300942?od=T31&amp;po=1&amp;category=0&amp;groupCd=",
-   "summary": "클리앙 모두의공원",
-   "why": "아이 키워드 · 댓글 6 · 조회 1,959",
-   "category": "부부·가족",
-   "tags": [
-    "육아 현실"
-   ],
-   "comments": 6,
-   "views": 1959,
-   "published": "",
-   "score": 23.3
-  },
-  {
-   "id": "b4c66f54bd",
-   "title": "\"아내가 하면 나도 한다\"…'삭발 부부' 어떤 사연이?",
+   "id": "73d86038a5",
+   "title": "“재택근무시 에어컨 썼더니 생활비 더 내라”는 남편, 하소연한 아내 사연",
    "source": "구글 뉴스 사연",
-   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBoWERXZEQtajNwVTZyY2lad1VfVHUzaXU3dXJBVU1LaDNyYUIyb3lKQ2ViS2VaWC1reVB1aC1zSnV2M194SE1vZ2g3bDE0b0pmbUlRZ1RaOXk2OFXSAWBBVV95cUxQMjNiUHdTd1pQLW0yWk5vMzVER1VENGlKbDNzZGk3Zl9NaTFURzg1MnZJd1NsQmlXbndyTHpmV2ZwRDhvclMxOEhWOFJ2M1h6UUczSE5sSUVLQTNiV05DMUI?oc=5",
-   "summary": "[쇼츠] \"아내가 하면 나도 한다\"…'삭발 부부' 어떤 사연이? 연합뉴스",
-   "why": "부부·아내 키워드",
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE02RlBKUC1ZX3hDYVdUbjNpeEN0a0pMSWFTOEJIZlJSTkJISW9XZTZ4VXZFd1ZBUEVZMEhBZ3JKY2JhV3ByNlFDaFNqeHhKT1lf?oc=5",
+   "summary": "“재택근무시 에어컨 썼더니 생활비 더 내라”는 남편, 하소연한 아내 사연 문화일보",
+   "why": "남편·아내 키워드",
    "category": "부부·가족",
    "tags": [
-    "아내와의 기싸움"
+    "아내와의 기싸움",
+    "남편 잔소리",
+    "부부 갈등 사연"
    ],
    "comments": 0,
    "views": 0,
-   "published": "2026-05-12 16:00",
-   "score": 38.6
+   "published": "2026-07-29 16:00",
+   "score": 34.8
   },
   {
    "id": "0fde6c41a2",
@@ -228,6 +182,22 @@
    "views": 0,
    "published": "2026-03-23 16:00",
    "score": 31.1
+  },
+  {
+   "id": "f7414f955c",
+   "title": "역대급 아이러니한 상황.jyp",
+   "source": "보배드림 베스트",
+   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051336&vdate=",
+   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+   "why": "아이 키워드 · 댓글 27",
+   "category": "부부·가족",
+   "tags": [
+    "육아 현실"
+   ],
+   "comments": 27,
+   "views": 0,
+   "published": "",
+   "score": 33.6
   }
  ]
 }
