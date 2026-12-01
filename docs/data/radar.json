@@ -1,0 +1,204 @@
+{
+ "generated_at": "2026-12-01T18:12:15+09:00",
+ "generated_label": "2026-12-01 18:12 KST",
+ "count": 10,
+ "sources": [
+  {
+   "name": "뽐뿌 자유게시판",
+   "ok": true,
+   "collected": 1
+  },
+  {
+   "name": "뽐뿌 유머게시판",
+   "ok": true,
+   "collected": 0
+  },
+  {
+   "name": "클리앙 모두의공원",
+   "ok": true,
+   "collected": 3
+  },
+  {
+   "name": "보배드림 베스트",
+   "ok": true,
+   "collected": 4
+  },
+  {
+   "name": "구글 뉴스 사연",
+   "ok": true,
+   "collected": 56
+  },
+  {
+   "name": "구글 트렌드",
+   "ok": true,
+   "collected": 0
+  }
+ ],
+ "items": [
+  {
+   "id": "7f73587790",
+   "title": "논란중인 일본 대기업 회식 공지",
+   "source": "뽐뿌 자유게시판",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=freeboard&no=10207723",
+   "summary": "원문에서 사연을 확인해 6컷으로 풀어보세요.",
+   "why": "회식 키워드 · 댓글 500",
+   "category": "직장·사회",
+   "tags": [
+    "직장 생존기"
+   ],
+   "comments": 500,
+   "views": 0,
+   "published": "2026-12-01 18:05",
+   "score": 41.7
+  },
+  {
+   "id": "186a3b2688",
+   "title": "\"아내와 이혼, 60대 장모와 결혼\"… 우크라, '세대 초월 부부' 증가 이유는?",
+   "source": "구글 뉴스 사연",
+   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9IeXhGS3k5dnA0N1hyZVdOdVUxNkNNV3UtZkNLUFVCY3JWd0Q0cE1jbmNlSFBpNlBOUFJ1ek5xVjdESEhMejRQTHMxV2FlNnpsOUVzV1ZJRlZEOVl2ZndDSDVsZ0E2dDkxRDhvY21B0gFzQVVfeXFMTXpiYnNFN1lmdk05LWR6a2JmMkRuUjFmemJiMHFQRWstUlZwaDlYa3YzSHBiMVhvd293ZlA2RGZXRlF0Y3l5OUt1bFk2TlBPUmN1aVZKYmd6ZTdPa0g4b1dXN1RIZi1oLTlTQjAycnhCSU5saw?oc=5",
+   "summary": "\"아내와 이혼, 60대 장모와 결혼\"… 우크라, '세대 초월 부부' 증가 이유는? 한국일보",
+   "why": "결혼·부부·아내 키워드",
+   "category": "부부·가족",
+   "tags": [
+    "아내와의 기싸움",
+    "명절·가족 모임"
+   ],
+   "comments": 0,
+   "views": 0,
+   "published": "2026-11-30 11:10",
+   "score": 41.0
+  },
+  {
+   "id": "cb30c92d38",
+   "title": "남편보다 좋다는 아내…결혼 30년 만에 부부 갈등 부른 '이것'",
+   "source": "구글 뉴스 사연",
+   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNcm9sRlVoSEJnTzBwU3FOTjNsUkVfRnBnSGZVbl9QNU03dWZGeFdXblllV3BReHh0NXR2c1dlRkstVTMxd3pFTkFITGlxX0E3ZXpPUjNDZDhLV0VOYk5fRFVYeldYbnBjYzdXQXd0VUtZOWFvdGtXZzAxZXFtODVFNg?oc=5",
+   "summary": "남편보다 좋다는 아내…결혼 30년 만에 부부 갈등 부른 '이것' 이데일리",
+   "why": "결혼·남편·부부 키워드",
+   "category": "부부·가족",
+   "tags": [
+    "아내와의 기싸움",
+    "남편 잔소리"
+   ],
+   "comments": 0,
+   "views": 0,
+   "published": "2026-12-01 07:12",
+   "score": 40.0
+  },
+  {
+   "id": "afe2a7acf8",
+   "title": "아내와 이혼하고 장모와 결혼하는 우크라 사위들...대체 무슨 일이?",
+   "source": "구글 뉴스 사연",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE50dTdJVlhrcjc1Wjl2dk96SU1xNS1JTnlrdlpJcUdVYVVCeW53ZUtWdDlaeEdJX2pnUFlHRTVaVmE5YVB6NEZtNUpKbDNQRjNzU1NjNkdRT0dxSFlTRVRORw?oc=5",
+   "summary": "아내와 이혼하고 장모와 결혼하는 우크라 사위들...대체 무슨 일이? KBC광주방송",
+   "why": "결혼·사위·아내 키워드",
+   "category": "부부·가족",
+   "tags": [
+    "아내와의 기싸움",
+    "명절·가족 모임"
+   ],
+   "comments": 0,
+   "views": 0,
+   "published": "2026-11-30 11:25",
+   "score": 39.0
+  },
+  {
+   "id": "9c303a0bd3",
+   "title": "폭염 속 채소 나르는 아내, 기타 치는 남편…‘결혼 지옥’ 왕사녀 부부",
+   "source": "구글 뉴스 사연",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFA4U2QtYVV5WHZWYWtnc2UybV9RZGMzdkhsZG5fZGFVWXV2NUg0YWVwOXNzNHl2X0h4eHVDbnpYUDhhYmlyMDVOOU53OA?oc=5",
+   "summary": "폭염 속 채소 나르는 아내, 기타 치는 남편…‘결혼 지옥’ 왕사녀 부부 : 연예 재경일보",
+   "why": "결혼·남편·부부 키워드",
+   "category": "부부·가족",
+   "tags": [
+    "아내와의 기싸움",
+    "남편 잔소리"
+   ],
+   "comments": 0,
+   "views": 0,
+   "published": "2026-11-29 15:34",
+   "score": 37.0
+  },
+  {
+   "id": "5f3a9b00f0",
+   "title": "“난 돈 벌어오는데” 육아 2시간 하고 생색내는 남편…“도와준다는 개념 불편”[사연잇슈]",
+   "source": "구글 뉴스 사연",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBlUmlFbXRLeFN0N2ltSC1LSmJmcl9JUmZsTThnYWlibk9ORkZEZThqLWc4T20zdVYxdWU4a09neXIxYlZFeC01YXFjdVVwOWVGanctbUJNWkZtcE1GRWx2Y0k2enZFWjk4dDVj?oc=5",
+   "summary": "“난 돈 벌어오는데” 육아 2시간 하고 생색내는 남편…“도와준다는 개념 불편”[사연잇슈] www.twig24.com",
+   "why": "남편·육아 키워드",
+   "category": "부부·가족",
+   "tags": [
+    "남편 잔소리",
+    "육아 현실"
+   ],
+   "comments": 0,
+   "views": 0,
+   "published": "2026-12-01 15:55",
+   "score": 37.0
+  },
+  {
+   "id": "de20806ac1",
+   "title": "학교 점심시간에 아이가 학부모에게 멱살을 잡혔는데 조언좀 해주세요",
+   "source": "보배드림 베스트",
+   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051352&vdate=",
+   "summary": "자유게시판 · 보배드림 베스트",
+   "why": "아이·학부모 키워드 · 댓글 67",
+   "category": "부부·가족",
+   "tags": [
+    "육아 현실"
+   ],
+   "comments": 67,
+   "views": 0,
+   "published": "",
+   "score": 27.6
+  },
+  {
+   "id": "0f174478c1",
+   "title": "아파트 28억, 70대 노부부 월소득 120만원인 경우를 위로하는 분들이..",
+   "source": "클리앙 모두의공원",
+   "url": "https://www.clien.net/service/board/park/19300865?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
+   "summary": "클리앙 모두의공원",
+   "why": "부부 키워드 · 댓글 68 · 조회 3,870",
+   "category": "부부·가족",
+   "tags": [
+    "일상 썰"
+   ],
+   "comments": 68,
+   "views": 3870,
+   "published": "",
+   "score": 26.6
+  },
+  {
+   "id": "812a110a4d",
+   "title": "전소연 “퇴사할게요” 어떤 포인트에서 싫다는 건지 말해 줄 수 있어?",
+   "source": "보배드림 베스트",
+   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051355&vdate=",
+   "summary": "신유머/이.. · 보배드림 베스트",
+   "why": "퇴사 키워드 · 댓글 44",
+   "category": "직장·사회",
+   "tags": [
+    "퇴사·연봉 각"
+   ],
+   "comments": 44,
+   "views": 0,
+   "published": "",
+   "score": 24.7
+  },
+  {
+   "id": "48b0d2e458",
+   "title": "아...쿠팡이츠 1인 배달비가 50%인상했네요..",
+   "source": "클리앙 모두의공원",
+   "url": "https://www.clien.net/service/board/park/19300855?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
+   "summary": "클리앙 모두의공원",
+   "why": "배달·배달비·쿠팡 키워드 · 댓글 3 · 조회 2,493",
+   "category": "소비·일상",
+   "tags": [
+    "생활 밀착"
+   ],
+   "comments": 3,
+   "views": 2493,
+   "published": "",
+   "score": 20.9
+  }
+ ]
+}
