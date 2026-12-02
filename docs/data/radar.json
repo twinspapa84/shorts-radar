@@ -1,32 +1,32 @@
 {
- "generated_at": "2026-12-02T07:31:26+09:00",
- "generated_label": "2026-12-02 07:31 KST",
- "count": 10,
+ "generated_at": "2026-12-03T07:33:50+09:00",
+ "generated_label": "2026-12-03 07:33 KST",
+ "count": 11,
  "sources": [
   {
    "name": "뽐뿌 자유게시판",
    "ok": true,
-   "collected": 2
+   "collected": 0
   },
   {
    "name": "뽐뿌 유머게시판",
    "ok": true,
-   "collected": 2
+   "collected": 3
   },
   {
    "name": "클리앙 모두의공원",
    "ok": true,
-   "collected": 3
+   "collected": 5
   },
   {
    "name": "보배드림 베스트",
    "ok": true,
-   "collected": 2
+   "collected": 6
   },
   {
    "name": "구글 뉴스 사연",
    "ok": true,
-   "collected": 2
+   "collected": 5
   },
   {
    "name": "구글 트렌드",
@@ -36,149 +36,165 @@
  ],
  "items": [
   {
-   "id": "63377fbb63",
-   "title": "무자식 상팔자라는 말이 진짜 틀린 이유",
+   "id": "e8a54a2008",
+   "title": "동거인 딸 채용 특혜 근황",
    "source": "뽐뿌 유머게시판",
-   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=humor&no=796282",
-   "summary": "빛 보증은 왜 서는 건지ㅉㅉ 착한 딸이 무너진 아빠의 마음을 움직였네요.",
-   "why": "딸·아빠 키워드 · 댓글 1632",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=humor&no=796532",
+   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+   "why": "딸 키워드 · 댓글 304",
    "category": "부부·가족",
    "tags": [
     "육아 현실"
    ],
-   "comments": 1632,
+   "comments": 304,
    "views": 0,
-   "published": "2026-12-02 03:17",
-   "score": 62.6
+   "published": "2026-12-03 07:04",
+   "score": 49.5
   },
   {
-   "id": "c244b22023",
-   "title": "충격적인) 구디역에서 공개구직하는 20대여성 ㄷㄷ",
-   "source": "뽐뿌 자유게시판",
-   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=freeboard&no=10208307",
-   "summary": "AI 아니랍니다뉴스기사“26살, 개발 경력 3년”…이 추위에 ‘이력서 광고판’ 들고 거리에서‘일자리 구합니다. 즉시 면접·즉시 출근 가능’ 소프트웨어 기업이 밀집한 구로디지털단지....",
-   "why": "면접·출근 키워드 · 댓글 1033",
+   "id": "45acbc25bb",
+   "title": "가족을 위한 투지의 12살 ㄷ",
+   "source": "뽐뿌 유머게시판",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=humor&no=796528",
+   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+   "why": "가족 키워드 · 댓글 468",
+   "category": "부부·가족",
+   "tags": [
+    "일상 썰"
+   ],
+   "comments": 468,
+   "views": 0,
+   "published": "2026-12-03 06:54",
+   "score": 47.3
+  },
+  {
+   "id": "e05668484d",
+   "title": "세탁기 때문에 남편에게 미안한 아내",
+   "source": "보배드림 베스트",
+   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051837&vdate=",
+   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+   "why": "남편·아내 키워드 · 댓글 8",
+   "category": "부부·가족",
+   "tags": [
+    "아내와의 기싸움",
+    "남편 잔소리"
+   ],
+   "comments": 8,
+   "views": 0,
+   "published": "",
+   "score": 41.7
+  },
+  {
+   "id": "aa0b30cb14",
+   "title": "나는 30대 대기업 직장인..동생은 20대 백수",
+   "source": "보배드림 베스트",
+   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051791&vdate=",
+   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+   "why": "직장 키워드 · 댓글 28",
+   "category": "직장·사회",
+   "tags": [
+    "직장 생존기"
+   ],
+   "comments": 28,
+   "views": 0,
+   "published": "",
+   "score": 39.5
+  },
+  {
+   "id": "6cee56fc58",
+   "title": "월급날 하루만에 후회하는 순간",
+   "source": "보배드림 베스트",
+   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051735&vdate=",
+   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+   "why": "월급 키워드 · 댓글 42",
    "category": "직장·사회",
    "tags": [
     "일상 썰"
    ],
-   "comments": 1033,
-   "views": 0,
-   "published": "2026-12-02 07:18",
-   "score": 60.4
-  },
-  {
-   "id": "443af694d9",
-   "title": "결혼한 와이프가 이러면 이해되나?",
-   "source": "보배드림 베스트",
-   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051420&vdate=",
-   "summary": "이거 벌써 임신한거 아니여? 냄새난다",
-   "why": "결혼·와이프 키워드 · 댓글 62",
-   "category": "부부·가족",
-   "tags": [
-    "아내와의 기싸움"
-   ],
-   "comments": 62,
+   "comments": 42,
    "views": 0,
    "published": "",
-   "score": 54.4
+   "score": 36.0
   },
   {
-   "id": "4583fd17b4",
-   "title": "구독자 4270만 유튜버가 한국 와서 놀란점 ㄷ",
-   "source": "뽐뿌 유머게시판",
-   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=humor&no=796283",
-   "summary": "봐봐 다들 놀라잖아 선진국답게 차단 빨리 풀어라",
-   "why": "구독 키워드 · 댓글 1207",
+   "id": "0d46caab21",
+   "title": "맘카페에서 발견한 초딩 학부모 통수 썰",
+   "source": "보배드림 베스트",
+   "url": "https://www.bobaedream.co.kr/view?code=best&No=1051861&vdate=",
+   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+   "why": "학부모 키워드 · 댓글 11",
+   "category": "부부·가족",
+   "tags": [
+    "육아 현실"
+   ],
+   "comments": 11,
+   "views": 0,
+   "published": "",
+   "score": 35.9
+  },
+  {
+   "id": "4e75c316f0",
+   "title": "아이패드로 독서하는 이유",
+   "source": "클리앙 모두의공원",
+   "url": "https://www.clien.net/service/board/park/19301654?od=T31&amp;po=1&amp;category=0&amp;groupCd=",
+   "summary": "독서의 안 요즘 아이패드로 책을 읽는 K씨. 편안하게 앉아 아이패드를 펼쳐 든 중년. 종이를 아끼는 친환경 독서가. 짐을 줄인 미니멀리스트. 그리고 시대를 앞서가는 디지털 지식인의 풍모...같은 것 따위 알빠냐! 언감생심 내가 그런것과 안어울림은 잘 알고 있다. 그냥, 글씨를 키울 수 있어서다. 깨알 같",
+   "why": "아이 키워드 · 댓글 12 · 조회 4,224",
+   "category": "부부·가족",
+   "tags": [
+    "육아 현실"
+   ],
+   "comments": 12,
+   "views": 4224,
+   "published": "",
+   "score": 24.2
+  },
+  {
+   "id": "6e85751207",
+   "title": "AKMU(악뮤) - '손님 (The Guest)'",
+   "source": "클리앙 모두의공원",
+   "url": "https://www.clien.net/service/board/park/19301564?od=T31&amp;po=3&amp;category=0&amp;groupCd=",
+   "summary": "악뮤 캐롤이 나왔었군요. 싱글이라 너무 아쉬운데 당장 10곡 더 추가해서 정규로 했으면 좋겠습니다 ㅠ",
+   "why": "손님 키워드 · 댓글 1 · 조회 645",
+   "category": "직장·사회",
+   "tags": [
+    "일상 썰"
+   ],
+   "comments": 1,
+   "views": 645,
+   "published": "",
+   "score": 22.6
+  },
+  {
+   "id": "a558b99b7c",
+   "title": "저녁으로 가족하고 삼겹살 한쌈 했습니다",
+   "source": "클리앙 모두의공원",
+   "url": "https://www.clien.net/service/board/park/19301588?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
+   "summary": "약간 먹자골목 하고 거리가 좀 있는 변두리에 있는 곳이라 그런가 생삼 가격도 좋고 술도 3천원이라 놀랐네요 ㅎ 근데 왔다갔다 비용 발생하면 그돈이 그돈인건 아닌지..ㅎ 환기 시스템이 얼마나 훌륭한지 고기냄새가 하나도 안 나네유 ㅋ",
+   "why": "가족 키워드 · 댓글 1 · 조회 1,748",
+   "category": "부부·가족",
+   "tags": [
+    "일상 썰"
+   ],
+   "comments": 1,
+   "views": 1748,
+   "published": "",
+   "score": 21.7
+  },
+  {
+   "id": "438ede11eb",
+   "title": "GDP 대비 국가 전체 토지가격 OECD 주요 국가별 비교",
+   "source": "클리앙 모두의공원",
+   "url": "https://www.clien.net/service/board/park/19301574?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
+   "summary": "GDP 대비 우리 나라 전체 토지 가격은 OECD 주요 국가의 최소 1.5배에서 5배정도 높은 편으로 보여 집니다. 인구와 국토 면적이 2배이상인 일본, 그리고, 땅이 작은 네덜란드 보다 높아요 정부 입장에서는 높은 부동산 가격 때문에 부동산에서 세금 걷어 들이기에 편리 한 것 같네요 링크 https:/",
+   "why": "가격 키워드 · 조회 929",
    "category": "소비·일상",
    "tags": [
     "일상 썰"
    ],
-   "comments": 1207,
-   "views": 0,
-   "published": "2026-12-02 05:35",
-   "score": 50.9
-  },
-  {
-   "id": "707f99c4b3",
-   "title": "회사에서도 팀장만 달아도 권력에 취하는데",
-   "source": "클리앙 모두의공원",
-   "url": "https://www.clien.net/service/board/park/19301056?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
-   "summary": ".에효............ 민주당 정신이 다 사라져버린 민주당... 답..없네요",
-   "why": "팀장·회사 키워드 · 댓글 5 · 조회 2,805",
-   "category": "직장·사회",
-   "tags": [
-    "직장 생존기"
-   ],
-   "comments": 5,
-   "views": 2805,
-   "published": "",
-   "score": 41.2
-  },
-  {
-   "id": "5f3a9b00f0",
-   "title": "“난 돈 벌어오는데” 육아 2시간 하고 생색내는 남편…“도와준다는 개념 불편”[사연잇슈]",
-   "source": "구글 뉴스 사연",
-   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBlUmlFbXRLeFN0N2ltSC1LSmJmcl9JUmZsTThnYWlibk9ORkZEZThqLWc4T20zdVYxdWU4a09neXIxYlZFeC01YXFjdVVwOWVGanctbUJNWkZtcE1GRWx2Y0k2enZFWjk4dDVj?oc=5",
-   "summary": "“난 돈 벌어오는데” 육아 2시간 하고 생색내는 남편…“도와준다는 개념 불편”[사연잇슈] www.twig24.com",
-   "why": "남편·육아 키워드",
-   "category": "부부·가족",
-   "tags": [
-    "남편 잔소리",
-    "육아 현실"
-   ],
    "comments": 0,
-   "views": 0,
-   "published": "2026-12-01 15:55",
-   "score": 34.8
-  },
-  {
-   "id": "36dc3e40a5",
-   "title": "특이한 섬 이름 신안 시어머니 섬",
-   "source": "뽐뿌 자유게시판",
-   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=freeboard&no=10208311",
-   "summary": "원문에서 사연 확인 후 6컷으로 풀어보세요.",
-   "why": "시어머니 키워드 · 댓글 39",
-   "category": "부부·가족",
-   "tags": [
-    "명절·가족 모임"
-   ],
-   "comments": 39,
-   "views": 0,
-   "published": "2026-12-02 07:29",
-   "score": 32.9
-  },
-  {
-   "id": "07466fe761",
-   "title": "AI 시대에 아직 우리회사는 탄탄하네요",
-   "source": "클리앙 모두의공원",
-   "url": "https://www.clien.net/service/board/park/19301067?od=T31&amp;po=2&amp;category=0&amp;groupCd=",
-   "summary": "건설장비 판매업, 임대업 더하기 울산에 딱 3군데인 건설장비 종합정비업에..... 대충 구조가 영업 상무 2명에 몸으로 뛰는 정규직 정비사 7명 몸으로 뛰는 정규직 운전수 11명 ㄴ 외주 장비소유주 겸 운전수 개인사업자 14명 ㄴ 외주 일용직 운전수 5명 ㄴ 외주 타이어 교체 전문 개인사업자 1명 사무실",
-   "why": "회사 키워드 · 댓글 14 · 조회 3,520",
-   "category": "직장·사회",
-   "tags": [
-    "직장 생존기"
-   ],
-   "comments": 14,
-   "views": 3520,
+   "views": 929,
    "published": "",
-   "score": 25.4
-  },
-  {
-   "id": "64111bc3be",
-   "title": "요즘은 퇴근 후 GTA 돌리는게 낙이군요",
-   "source": "클리앙 모두의공원",
-   "url": "https://www.clien.net/service/board/park/19300992?od=T31&amp;po=3&amp;category=0&amp;groupCd=",
-   "summary": "범죄 조장, 자극적 묘사 등등 여러가지 비판이 있습니다만 인간계 전체 게임 개발 역량을 총집결한 게임이 아닌가 합니다. 미국 문화를 적나라하고 노골적으로 풍자하는 시나리오와 캐릭터 현존 최강 그래픽 디테일 100%는 아니지만 벽지 아닌 사용자와 상호작용하는 객체들 PS5 프로 보유 아재라면 돌릴만 한 게",
-   "why": "퇴근 키워드 · 댓글 9 · 조회 2,200",
-   "category": "직장·사회",
-   "tags": [
-    "일상 썰"
-   ],
-   "comments": 9,
-   "views": 2200,
-   "published": "",
-   "score": 23.6
+   "score": 21.5
   },
   {
    "id": "d70a5ba48e",
