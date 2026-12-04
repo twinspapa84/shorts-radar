@@ -885,13 +885,18 @@ def load_previous_urls(now):
 
 
 def make_candidate(key, name, cap, it, scored, now):
+    summary = (it.get("summary") or "")[:160]
+    # 네이트판 본문이 "회사생활 : ..."처럼 게시판 이름을 달고 오는 경우 지운다
+    summary = re.sub(
+        r"^(?:회사생활|결혼/시집/친정|결혼·시집·친정|남편\s*vs\s*아내|임신/출산/육아|사는얘기|40대\s*이야기|톡커들의\s*선택)\s*[-–:]\s*",
+        "", summary).strip()
     return {
         "source_key": key,
         "source": name,
         "cap": cap,
         "title": it["title"],
-        "url": it.get("url", ""),
-        "summary": (it.get("summary") or "")[:160],
+        "url": html.unescape(it.get("url", "")),
+        "summary": summary,
         "published": it["published"].strftime("%Y-%m-%d %H:%M") if it.get("published") else "",
         "comments": it.get("comments", 0),
         "views": it.get("views", 0),
