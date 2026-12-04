@@ -8,7 +8,7 @@
 
 - 표준 라이브러리만 사용 (GitHub Actions 러너에서 추가 설치 없이 동작)
 - 소스 하나가 막히거나 형식이 바뀌어도 나머지로 계속 진행한다
-- 결과: docs/data/radar.json
+- 결과: docs/data/radar.json (하루 25~30건)
 """
 import hashlib
 import html
@@ -29,6 +29,8 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 TIMEOUT = 20
 OUT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "docs", "data", "radar.json")
+MAX_ITEMS = 30          # 저장 상한
+TARGET_MIN = 25         # 이 밑으로 떨어지면 제한을 풀어서라도 채운다
 
 # ── 장르 키워드: 카테고리별 (단어, 가중치) ─────────────────────────────
 KEYWORDS = {
@@ -42,6 +44,9 @@ KEYWORDS = {
         ("결혼식", 4), ("축의금", 5), ("제사", 5), ("가사", 3), ("설거지", 4), ("빨래", 3),
         ("학원", 3), ("숙제", 3), ("맞벌이", 6), ("전업주부", 6), ("신혼집", 5),
         ("부모님", 3), ("장모님", 6), ("애한테", 4), ("아들놈", 4), ("딸내미", 4),
+        ("시누이", 6), ("올케", 5), ("친정", 5), ("시아버지", 6), ("아내가", 6),
+        ("남편이", 6), ("애엄마", 5), ("아이방", 4), ("출산", 4), ("유치원", 4),
+        ("어린이집", 4), ("병원비", 4), ("등원", 4), ("하원", 4), ("퇴근길", 4),
     ],
     "직장·사회": [
         ("회사", 5), ("직장", 6), ("상사", 6), ("부장", 5), ("과장", 4), ("팀장", 5),
@@ -50,6 +55,8 @@ KEYWORDS = {
         ("민원", 4), ("출근", 4), ("거래처", 4), ("면접", 4), ("진상", 6), ("클레임", 5),
         ("사무실", 4), ("점장", 4), ("연차", 4), ("휴가", 3), ("퇴근", 4), ("결재", 4),
         ("업무", 3), ("보고서", 3), ("계약서", 3), ("사원", 3), ("대리", 3), ("인턴", 4),
+        ("직원", 4), ("사장님", 4), ("고객", 4), ("회사생활", 6), ("동기", 4),
+        ("팀원", 4), ("월요일", 4), ("출장", 4), ("워라밸", 5), ("성과급", 5),
     ],
     "소비·일상": [
         ("용돈", 6), ("비상금", 6), ("카드값", 6), ("적금", 4), ("대출", 4), ("지출", 4),
@@ -58,6 +65,7 @@ KEYWORDS = {
         ("장보기", 3), ("코스트코", 3), ("다이소", 3), ("쿠팡", 2), ("배송", 3), ("교환", 3),
         ("구독", 3), ("요금", 3), ("전기요금", 4), ("보험료", 4), ("주차비", 4), ("세차", 3),
         ("기름값", 4), ("외식", 3), ("배달비", 4), ("통신비", 4), ("택배", 3), ("배달", 3),
+        ("생활비", 6), ("공과금", 4), ("월급날", 5), ("가계부", 5), ("폰비", 4),
     ],
 }
 
@@ -69,7 +77,8 @@ BLOCK_HEAVY = [
     "구속", "체포", "기소", "재판", "선고", "징역", "벌금", "고소", "소송", "횡령",
     "배임", "논란", "의혹", "규탄", "성명서", "청원", "폭행", "죽음", "응급실",
     "중태", "사고사", "익사", "추락", "붕괴", "폭발", "부부관계", "성관계", "유언장",
-    "떠난 아빠", "장례", "빈소",
+    "떠난 아빠", "장례", "빈소", "사형", "흉기", "칼부림", "납치", "감금", "폭로",
+    "고발", "진정서", "시한", "사체", "변사체", "실족", "투숙", "화상", "중환자",
 ]
 BLOCK_POLITICS = [
     "대통령", "국회", "검찰", "탄핵", "선거", "여당", "야당", "정부", "장관", "의원",
@@ -77,29 +86,51 @@ BLOCK_POLITICS = [
     "여론조사", "특검", "공수처", "법안", "예산", "심의", "국정", "여야", "정책",
     "이재명", "윤석열", "한동훈", "이낙연", "문재인", "유시민", "최배근", "김어준",
     "진보", "보수", "좌파", "우파", "정치", "시녀", "변절", "국민의힘", "민주당",
+    "한준호", "이준석", "조국", "김건희", "권성동", "정청래", "박찬대", "추경호",
+    "당대표", "원내대표", "장차관", "청문회", "국감", "감사원", "특별법", "개헌",
+    "개각", "출마", "공천", "지지율", "보수층", "진보층", "패널", "토론회", "규정",
+    "위헌", "헌재", "법원", "판결", "판사", "검사", "경찰청", "피의자", "불구속",
+    "공판", "영장", "구형", "선거법", "위원회", "위원장", "청사", "정부서울",
 ]
 BLOCK_ENT = [
     "아이돌", "걸그룹", "보이그룹", "컴백", "앨범", "콘서트", "열애", "결별", "소속사",
     "시청률", "예능", "드라마", "배우", "가수", "연예인", "팬미팅", "데뷔", "복귀",
     "무대", "직캠", "팬덤", "멤버", "그룹", "라방", "아이브", "리센느", "카리나",
-    "마운자로", "비만약", "다이어트약", "포미닛", "본캐부캐",
+    "마운자로", "비만약", "다이어트약", "포미닛", "본캐부캐", "예고", "본방", "출연",
+    "촬영", "감독", "제작발표회", "포토타임", "레드카펫", "시상식", "유튜버", "인플루언서",
 ]
 BLOCK_MONEY = [
     "증시", "코스피", "코스닥", "환율", "금리", "부동산", "청약", "재건축", "집값",
     "수출", "수입", "달러", "한은", "한국은행", "잠정", "GDP", "경상수지", "무역수지",
     "물량", "지수", "통계청", "소비자물가", "주식", "투자", "코인", "수익률", "펀드",
-    "비트코인", "코인", "주가", "공모주", "IPO", "펀드", "증권", "회장", "재벌",
+    "비트코인", "주가", "공모주", "IPO", "증권", "회장", "재벌", "아파트값", "분양",
+    "전세", "월세", "매매가", "시세", "공시지가", "양도세", "종부세",
 ]
 BLOCK_MEDIA = [
     "특보", "속보", "단독", "종합", "브리핑", "인터뷰", "발표했다", "밝혔다", "밝혀져",
     "조사 결과", "전문가", "칼럼", "사설", "기자", "앵커", "통신", "알려졌다", "[단독]",
-    "[속보]", "[영상]", "[포토]", "[그래픽]",
+    "[속보]", "[영상]", "[포토]", "[그래픽]", "보도", "취재", "관계자", "정부는",
+    "KBS", "MBC", "SBS", "JTBC", "YTN", "방송사", "방통위", "채널A", "TV조선",
 ]
 BLOCK_TECH = [
     "코딩", "개발자", "서버", "아이폰", "갤럭시", "안드로이드", "ios", "업데이트",
     "와이파이", "공유기", "그래픽카드", "cpu", "gpu", "게임", "스팀", "콘솔", "렌더",
+    "반도체", "엔비디아", "오픈ai", "챗gpt", "gpt", "클로드", "ai ", "모델",
+    "제미나이", "인공지능", "램가격", "ddr", "ssd", "노트북", "스마트폰", "요금제",
 ]
-BLOCK_ALL = BLOCK_HEAVY + BLOCK_POLITICS + BLOCK_ENT + BLOCK_MONEY + BLOCK_MEDIA + BLOCK_TECH
+BLOCK_VULGAR = [
+    "팬티", "고추", "야스", "자위", "음란", "야동", "몰카", "성기", "섹스", "변태",
+    "성매매", "조건만남", "원조교제",
+]
+BLOCK_SPORTS = [
+    "야구", "축구", "배구", "KBO", "프로야구", "해축", "전국노래자랑", "목사",
+]
+BLOCK_COURT = [
+    "무죄", "유죄", "죽은", "방치", "시체", "구속영장", "벌금형", "징계",
+    "부정수급", "타낸", "가로챈", "사기 혐의",
+]
+BLOCK_ALL = (BLOCK_HEAVY + BLOCK_POLITICS + BLOCK_ENT + BLOCK_MONEY + BLOCK_MEDIA
+             + BLOCK_TECH + BLOCK_VULGAR + BLOCK_SPORTS + BLOCK_COURT)
 
 # ── 썰 신호 ─────────────────────────────────────────────────────────
 SIGN_FIRST_PERSON = ["내가 ", "나는 ", "나도 ", "우리 ", "우리집", "저는 ", "제가 ",
@@ -123,6 +154,8 @@ KW_MASK = {
              "아이러니", "아이디어", "아이디", "아이큐", "아이언"],
     "딸": ["딸기"],
     "가족": ["가족여행"],
+    "대리": ["대리점", "대리석", "대리운전"],
+    "사장": ["사장님"],
 }
 
 # 썰 다운 글감임을 알려주는 신호
@@ -133,22 +166,36 @@ STORY_WORDS = [("썰", 5), ("사연", 5), ("실화", 4), ("어이없", 5), ("황
 
 # 1인칭 썰이 터지는 커뮤니티에 가산점 (기사보다 위)
 SOURCE_BIAS = {
+    "pann_life": 9.0, "pann_total": 7.0, "pann_marry": 10.0, "pann_couple": 10.0,
+    "pann_work": 9.0, "pann_parenting": 10.0, "pann_40": 9.0,
     "ppomppu_free": 8.0, "ppomppu_humor": 4.0, "clien": 8.0, "bobae": 7.0,
+    "bobae_humor": 6.0, "cook82": 9.0, "dcbest": 5.0,
     "gnews": -6.0, "trends": -12.0,
 }
 NEWS_SOURCES = {"gnews", "trends"}
+
+# 게시판 성격 보정: 제목에 우리 키워드가 없어도 그 게시판 글이면 장르를 믿는다
+SOURCE_CATEGORY = {
+    "pann_work": "직장·사회",
+    "pann_marry": "부부·가족",
+    "pann_couple": "부부·가족",
+    "pann_parenting": "부부·가족",
+    "cook82": "부부·가족",
+}
 
 ANGLE_TAGS = [
     (["아내", "와이프", "마누라", "아내한테", "집사람"], "아내와의 기싸움"),
     (["남편"], "남편 잔소리"),
     (["용돈", "비상금", "카드값"], "용돈·비상금 봉변"),
-    (["육아", "아들", "딸", "아이", "애들", "초등", "학부모"], "육아 현실"),
+    (["육아", "아들", "딸", "아이", "애들", "초등", "학부모", "유치원", "어린이집"], "육아 현실"),
     (["회사", "직장", "상사", "부장", "팀장", "회식", "야근"], "직장 생존기"),
     (["퇴사", "연봉", "이직", "승진"], "퇴사·연봉 각"),
-    (["명절", "시댁", "처가", "장모", "시어머니"], "명절·가족 모임"),
+    (["명절", "시댁", "처가", "장모", "시어머니", "시누이"], "명절·가족 모임"),
     (["중고", "당근", "환불", "리뷰"], "중고거래·소비"),
-    (["배달", "택배", "편의점", "마트"], "생활 밀착"),
+    (["배달", "택배", "편의점", "마트", "장보기"], "생활 밀착"),
     (["결혼지옥", "하소연", "고민"], "부부 갈등 사연"),
+    (["학원", "숙제", "학부모"], "학부모 라이프"),
+    (["이혼", "별거", "친정", "외박"], "부부 위기 사연"),
 ]
 
 
@@ -177,6 +224,18 @@ def strip_tags(s):
     s = re.sub(r"<[^>]+>", " ", s or "")
     s = html.unescape(s)
     return re.sub(r"\s+", " ", s).strip()
+
+
+def to_int(s):
+    if not s:
+        return 0
+    s = re.sub(r"[^0-9.]", "", s)
+    if not s:
+        return 0
+    try:
+        return int(float(s))
+    except ValueError:
+        return 0
 
 
 def parse_rss(xml_text):
@@ -237,18 +296,19 @@ def parse_kst(raw, fallback_days=1):
         return dt.astimezone(KST)
     except Exception:
         pass
-    for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%SZ"):
+    for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%SZ",
+                "%Y-%m-%d %H:%M", "%Y.%m.%d %H:%M"):
         try:
             dt = datetime.strptime(raw, fmt)
             if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
+                dt = dt.replace(tzinfo=KST)
             return dt.astimezone(KST)
         except Exception:
             continue
     return None
 
 
-# ── 소스 1·2: 뽐뿌 자유/유머 (RSS) ─────────────────────────────
+# ── 소스: 뽐뿌 자유/유머 (RSS) ─────────────────────────────
 def fetch_ppomppu(board_id, label):
     url = "https://www.ppomppu.co.kr/rss.php?id=%s" % board_id
     items = parse_rss(http_get(url))
@@ -275,7 +335,7 @@ def fetch_ppomppu_humor():
     return fetch_ppomppu("humor", "뽐뿌 유머게시판")
 
 
-# ── 소스 3: 클리앙 모두의공원 (HTML) ─────────────────────────
+# ── 소스: 클리앙 모두의공원 (HTML) ─────────────────────────
 def fetch_clien():
     out = []
     blocks = []
@@ -312,13 +372,13 @@ def fetch_clien():
     return "클리앙 모두의공원", out
 
 
-# ── 소스 4: 보배드림 베스트 (HTML) ─────────────────────────────
-def fetch_bobae():
+# ── 소스: 보배드림 베스트 / 유머·이슈 (HTML) ─────────────────────────
+def fetch_bobae_board(code, label):
     out = []
     blocks = []
     for p in (1, 2):
         try:
-            page = http_get("https://www.bobaedream.co.kr/list?code=best&page=%d" % p)
+            page = http_get("https://www.bobaedream.co.kr/list?code=%s&page=%d" % (code, p))
         except Exception:
             continue
         blocks += re.split(r"<tr[^>]*itemscope", page)[1:]
@@ -337,19 +397,189 @@ def fetch_bobae():
         cmt = re.search(r'totreply">(\d+)<', block)
         rec = re.search(r'class="recomm">\s*(?:<font[^>]*>)?\s*(\d+)', block)
         views = re.search(r'class="count"[^>]*>\s*(\d+)', block)
+        if href.startswith("/"):
+            href = "https://www.bobaedream.co.kr" + href
         out.append({
             "title": title.strip(),
-            "url": "https://www.bobaedream.co.kr" + href,
+            "url": href,
             "summary": "",
             "published": None,
             "comments": int(cmt.group(1)) if cmt else 0,
             "views": int(views.group(1)) if views else 0,
             "reactions": int(rec.group(1)) if rec else 0,
         })
-    return "보배드림 베스트", out
+    return label, out
 
 
-# ── 소스 5: 구글 뉴스 '사연' 검색 (RSS) ─────────────────────────
+def fetch_bobae():
+    return fetch_bobae_board("best", "보배드림 베스트")
+
+
+def fetch_bobae_humor():
+    return fetch_bobae_board("humor", "보배드림 유머·이슈")
+
+
+# ── 소스: 네이트판 톡커들의 선택 랭킹 (HTML) ────────────────────────
+def fetch_pann_ranking(ranking_type, label):
+    url = "https://pann.nate.com/talk/ranking"
+    if ranking_type:
+        url += "?rankingType=%s" % ranking_type
+    page = http_get(url)
+    out = []
+    for block in re.split(r'<div class="rankNum">', page)[1:]:
+        m = re.search(r'<h2><a href="(/talk/\d+)"[^>]*title="([^"]*)"', block)
+        if not m:
+            continue
+        href, title = m.group(1), html.unescape(m.group(2))
+        cmt = re.search(r'class="reple-num">\((\d+)\)', block)
+        views = re.search(r'class="count">조회\s*([\d,]+)', block)
+        rcm = re.search(r'class="rcm">추천\s*([\d,]+)', block)
+        desc = re.search(r'<dd class="txt"><a[^>]*>(.*?)</a>', block, re.S)
+        out.append({
+            "title": title,
+            "url": "https://pann.nate.com" + href,
+            "summary": strip_tags(desc.group(1))[:160] if desc else "",
+            "published": None,
+            "comments": int(cmt.group(1)) if cmt else 0,
+            "views": to_int(views.group(1)) if views else 0,
+            "reactions": to_int(rcm.group(1)) if rcm else 0,
+        })
+    return label, out
+
+
+def fetch_pann_life():
+    return fetch_pann_ranking("life", "네이트판 톡커들의 선택")
+
+
+def fetch_pann_total():
+    return fetch_pann_ranking("total", "네이트판 인기글")
+
+
+# ── 소스: 네이트판 게시판별 베스트 (HTML) ──────────────────────────
+def fetch_pann_board(code, label):
+    page = http_get("https://pann.nate.com/talk/c%s" % code)
+    out, seen = [], set()
+    for block in re.split(r"<li[ >]", page)[1:]:
+        m = re.search(r'href="/talk/(\d+)"\s+title="([^"]*)"', block)
+        if not m:
+            continue
+        pid, title = m.group(1), html.unescape(m.group(2))
+        if pid in seen or not title:
+            continue
+        seen.add(pid)
+        cmt = re.search(r'class="reple-num">\((\d+)\)', block)
+        out.append({
+            "title": title,
+            "url": "https://pann.nate.com/talk/" + pid,
+            "summary": "",
+            "published": None,
+            "comments": int(cmt.group(1)) if cmt else 0,
+            "views": 0,
+        })
+    return label, out
+
+
+def fetch_pann_marry():
+    return fetch_pann_board("20025", "네이트판 결혼·시집·친정")
+
+
+def fetch_pann_couple():
+    return fetch_pann_board("20023", "네이트판 남편 VS 아내")
+
+
+def fetch_pann_work():
+    return fetch_pann_board("20019", "네이트판 회사생활")
+
+
+def fetch_pann_parenting():
+    return fetch_pann_board("20027", "네이트판 임신·출산·육아")
+
+
+def fetch_pann_living():
+    return fetch_pann_board("20001", "네이트판 사는얘기")
+
+
+def fetch_pann_40():
+    return fetch_pann_board("20004", "네이트판 40대 이야기")
+
+
+# ── 소스: 82cook 자유게시판 (속풀이방, HTML) ───────────────────────
+def fetch_cook82():
+    page = http_get("https://www.82cook.com/entiz/enti.php?bn=15")
+    out, seen = [], set()
+
+    # 사이드 '최근 많이 읽은 글'
+    for m in re.finditer(r'<a href="/entiz/read\.php\?num=(\d+)"\s+title="([^"]*)"', page):
+        pid, title = m.group(1), html.unescape(m.group(2))
+        if pid in seen:
+            continue
+        seen.add(pid)
+        out.append({
+            "title": title, "url": "https://www.82cook.com/entiz/read.php?num=" + pid,
+            "summary": "", "published": None, "comments": 0, "views": 0,
+            "hot_read": True,
+        })
+
+    # 본문 목록
+    for block in re.split(r"<tr", page)[1:]:
+        if "noticeList" in block[:60]:
+            continue
+        m = re.search(r'<td class="title">\s*<a\s+href="read\.php\?bn=15&amp;num=(\d+)[^"]*"[^>]*>(.*?)</a>', block, re.S)
+        if not m:
+            continue
+        pid, title = m.group(1), strip_tags(m.group(2))
+        if not title or pid in seen:
+            continue
+        seen.add(pid)
+        cmt = re.search(r"<em>(\d+)</em>", m.group(2))
+        date = re.search(r'class="regdate numbers" title="(\d{4}-\d{2}-\d{2} [\d:]+)"', block)
+        views = re.findall(r'<td class="numbers">([\d,]+)</td>', block)
+        out.append({
+            "title": title,
+            "url": "https://www.82cook.com/entiz/read.php?bn=15&num=" + pid,
+            "summary": "",
+            "published": parse_kst(date.group(1)) if date else None,
+            "comments": int(cmt.group(1)) if cmt else 0,
+            "views": to_int(views[-1]) if views else 0,
+        })
+    return "82cook 자유게시판", out
+
+
+# ── 소스: 디시인사이드 실시간 베스트 (HTML) ────────────────────────
+def fetch_dcbest():
+    page = http_get("https://gall.dcinside.com/board/lists/?id=dcbest")
+    out = []
+    rows = re.findall(
+        r'<tr class="ub-content[^"]*"[^>]*data-no="(\d+)"[^>]*data-type="([^"]*)"[^>]*>(.*?)</tr>',
+        page, re.S)
+    for no, typ, body in rows:
+        if "notice" in typ or "ad" in typ.lower():
+            continue
+        m = re.search(r'<td class="gall_tit[^"]*">\s*<a href="([^"]+)"[^>]*>(.*?)</a>', body, re.S)
+        if not m:
+            continue
+        href = m.group(1)
+        title = strip_tags(re.sub(r'<em class="[^"]*"></em>', "", m.group(2)))
+        if not title:
+            continue
+        views = re.search(r'class="gall_count">([\d\-]+)<', body)
+        rec = re.search(r'class="gall_recommend">([\d\-]+)<', body)
+        date = re.search(r'class="gall_date" title="([^"]+)"', body)
+        if href.startswith("/"):
+            href = "https://gall.dcinside.com" + href
+        out.append({
+            "title": title,
+            "url": href,
+            "summary": "",
+            "published": parse_kst(date.group(1)) if date else None,
+            "comments": 0,
+            "views": to_int(views.group(1)) if views else 0,
+            "reactions": to_int(rec.group(1)) if rec else 0,
+        })
+    return "디시 실시간 베스트", out
+
+
+# ── 소스: 구글 뉴스 '사연' 검색 (RSS) ─────────────────────────
 NEWS_QUERIES = [
     "부부 갈등 OR 아내 OR 남편 사연",
     "육아 OR 아빠 OR 학부모 사연",
@@ -388,7 +618,7 @@ def fetch_gnews():
     return "구글 뉴스 사연", out
 
 
-# ── 소스 6: 구글 트렌드 한국 (RSS) ─────────────────────────────
+# ── 소스: 구글 트렌드 한국 (RSS) ─────────────────────────────
 def fetch_trends():
     items = parse_rss(http_get("https://trends.google.com/trending/rss?geo=KR"))
     out = []
@@ -408,10 +638,23 @@ def fetch_trends():
 
 
 SOURCES = [
-    ("ppomppu_free", "뽐뿌 자유게시판", fetch_ppomppu_free, 5),
-    ("ppomppu_humor", "뽐뿌 유머게시판", fetch_ppomppu_humor, 4),
+    # 네이트판 — 부부·육아·직장 사연이 가장 많이 몰리는 곳
+    ("pann_life", "네이트판 톡커들의 선택", fetch_pann_life, 5),
+    ("pann_marry", "네이트판 결혼·시집·친정", fetch_pann_marry, 3),
+    ("pann_couple", "네이트판 남편 VS 아내", fetch_pann_couple, 3),
+    ("pann_living", "네이트판 사는얘기", fetch_pann_living, 3),
+    ("pann_work", "네이트판 회사생활", fetch_pann_work, 3),
+    ("pann_40", "네이트판 40대 이야기", fetch_pann_40, 2),
+    ("pann_total", "네이트판 인기글", fetch_pann_total, 2),
+    # 기존 커뮤니티
+    ("ppomppu_free", "뽐뿌 자유게시판", fetch_ppomppu_free, 4),
+    ("ppomppu_humor", "뽐뿌 유머게시판", fetch_ppomppu_humor, 3),
     ("clien", "클리앙 모두의공원", fetch_clien, 4),
     ("bobae", "보배드림 베스트", fetch_bobae, 4),
+    ("bobae_humor", "보배드림 유머·이슈", fetch_bobae_humor, 3),
+    ("cook82", "82cook 자유게시판", fetch_cook82, 4),
+    ("dcbest", "디시 실시간 베스트", fetch_dcbest, 3),
+    # 보충용
     ("gnews", "구글 뉴스 사연", fetch_gnews, 3),
     ("trends", "구글 트렌드", fetch_trends, 1),
 ]
@@ -439,7 +682,8 @@ def mask_false_positive(low):
     return low
 
 
-def score_item(title, summary, comments, views, reactions, published, now, source_key):
+def score_item(title, summary, comments, views, reactions, published, now, source_key,
+               prior=None):
     text = (title + " " + summary)
     low = mask_false_positive(text.lower())
 
@@ -457,6 +701,9 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
                 s += weight
                 matched.append(w)
         cat_scores[cat] = s
+    prior = prior or SOURCE_CATEGORY.get(source_key)
+    if prior and prior in cat_scores:
+        cat_scores[prior] += 4
     best_cat = max(cat_scores.values() or [0])
     category = max(cat_scores, key=lambda c: cat_scores[c]) if cat_scores else "기타"
     if best_cat < 2:
@@ -476,6 +723,11 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
     # 장르에 안 걸리고 썰 신호도 약하면 뺀다
     if best_cat < 3 and story_score < 3 and signal < 8:
         return None
+    # 키워드 한둘만 스친 잡담·정보글은 뺄다 (사연 게시판은 반응이 크면 남긴다)
+    if best_cat < 6 and story_score < 3 and signal < 6:
+        keep = (prior and signal >= 4) or (source_key.startswith("pann") and (comments or 0) >= 100)
+        if not keep:
+            return None
     # 기사·트렌드는 훨씬 엄격하게 (인칭 썰이 아님)
     if source_key in NEWS_SOURCES:
         if best_cat < 6:
@@ -503,6 +755,10 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
         elif hours > 240:
             score -= 4
 
+    # 신문·방송 제목체("…" , "…에 따르면") 감점
+    if re.search(r"(밝힌|전했다|주장|발표|확인됐)", title):
+        score -= 6
+
     tags = []
     for words, tag in ANGLE_TAGS:
         if any(kw_hit(w, low) for w in words) and tag not in tags:
@@ -518,10 +774,25 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
     }
 
 
+SUMMARY_JUNK = ("베스트글 자유게시판", "시사게시판", "검색 및 토픽필터", "로그인",
+                "회원가입", "본문 바로가기", "커뮤니티 포털")
+
+
+def summarizable(text):
+    """사이트 메뉴·안내문이 요약으로 새어 들어온 경우를 걸러낸다."""
+    if not text or len(text) < 20:
+        return False
+    if any(j in text for j in SUMMARY_JUNK):
+        return False
+    if text.count("게시판") >= 2:
+        return False
+    return True
+
+
 def fetch_page_summary(url):
-    """원문 페이지의 og:description/description에서 한 줄 요약을 가져온다."""
+    """원문 페이지의 og:description/본문 글머리에서 한 줄 요약을 가져온다."""
     try:
-        page = http_get(url, timeout=12)
+        page = http_get(url, timeout=10)
     except Exception:
         return ""
     pats = [
@@ -532,10 +803,30 @@ def fetch_page_summary(url):
     for pat in pats:
         m = re.search(pat, page, re.S | re.I)
         if m:
-            text = html.unescape(strip_tags(m.group(1))).strip()
-            text = re.sub(r"\s+", " ", text)
-            if len(text) >= 20:
+            text = re.sub(r"\s+", " ", html.unescape(strip_tags(m.group(1)))).strip()
+            if summarizable(text):
                 return text[:170]
+    # og:description이 없거나 메뉴 문구면 본문 글머리에서 긁어본다
+    if "bobaedream" in url:
+        m = re.search(r'<div class="bodyCont"[^>]*>(.*?)<!--\s*본문 끝', page, re.S)
+        if m:
+            text = re.sub(r"\s+", " ", strip_tags(m.group(1))).strip()
+            text = text.replace("클릭하시면 원본 이미지를 보실 수 있습니다.", " ")
+            text = re.sub(r"\s+", " ", text).strip()
+            if summarizable(text):
+                return text[:170]
+    body_pats = [
+        r'<div[^>]+class="bodyCont"[^>]*>(.*?)</div>\s*</div>',
+        r'<div[^>]+itemprop="articleBody"[^>]*>(.*?)</div>\s*</div>',
+        r'<div[^>]+class="[^"]*(?:content|article|post|view)[^"]*"[^>]*>(.*?)</div>',
+    ]
+    for pat in body_pats:
+        body = re.search(pat, page, re.S | re.I)
+        if not body:
+            continue
+        text = re.sub(r"\s+", " ", strip_tags(body.group(1))).strip()
+        if summarizable(text):
+            return text[:170]
     return ""
 
 
@@ -552,11 +843,15 @@ def bigrams(s):
     return {s[i:i + 2] for i in range(len(s) - 1)}
 
 
-def similar(a, b, thresh=0.5):
+def similar(a, b, thresh=0.25):
+    """제목이 사실상 같은 이야기인지(다른 게시판 중복 게시) 본다."""
     A, B = bigrams(a), bigrams(b)
     if not A or not B:
         return False
-    return len(A & B) / float(len(A | B)) >= thresh
+    common = len(A & B)
+    if common >= 5:          # 짧은 제목끼리도 "붕어빵"처럼 잡히게
+        return True
+    return common / float(len(A | B)) >= thresh
 
 
 def norm_title(t):
@@ -589,154 +884,163 @@ def load_previous_urls(now):
         return set()
 
 
-def main():
-    now = datetime.now(KST)
-    candidates = []
-    stats = []
-    previous_urls = load_previous_urls(now)
+def make_candidate(key, name, cap, it, scored, now):
+    return {
+        "source_key": key,
+        "source": name,
+        "cap": cap,
+        "title": it["title"],
+        "url": it.get("url", ""),
+        "summary": (it.get("summary") or "")[:160],
+        "published": it["published"].strftime("%Y-%m-%d %H:%M") if it.get("published") else "",
+        "comments": it.get("comments", 0),
+        "views": it.get("views", 0),
+        "traffic": it.get("traffic", ""),
+        **scored,
+    }
 
+
+def collect(now, previous_urls):
+    candidates, stats = [], []
     for key, label, fn, cap in SOURCES:
         try:
             name, items = fn()
-            n = 0
-            for it in items:
-                title = clean_title(it.get("title") or "")
-                if len(title) < 6:
-                    continue
-                scored = score_item(title, it.get("summary", ""), it.get("comments", 0),
-                                    it.get("views", 0), it.get("reactions", 0),
-                                    it.get("published"), now, key)
-                if not scored:
-                    continue
-                scored["relaxed"] = False
-                if it.get("url") in previous_urls:
-                    scored["score"] = round(scored["score"] - 12, 1)
-                candidates.append({
-                    "source_key": key,
-                    "source": name,
-                    "cap": cap,
-                    "title": title,
-                    "url": it.get("url", ""),
-                    "summary": (it.get("summary") or "")[:160],
-                    "published": it["published"].strftime("%Y-%m-%d %H:%M") if it.get("published") else "",
-                    "comments": it.get("comments", 0),
-                    "views": it.get("views", 0),
-                    "traffic": it.get("traffic", ""),
-                    **scored,
-                })
-                n += 1
-            stats.append({"name": name, "ok": True, "collected": n})
-            log("[OK] %s: %d건" % (name, n))
         except Exception as e:
             stats.append({"name": label, "ok": False, "collected": 0, "error": str(e)[:120]})
             log("[SKIP] %s: %s" % (label, e))
-
-    # 장르 후보가 적으면 기준을 조금 풀어 한 번 더 훑는다 (커뮤니티만)
-    if len(candidates) < 10:
-        for key, label, fn, cap in SOURCES:
-            if key in NEWS_SOURCES:
+            continue
+        n = 0
+        for raw in items:
+            title = clean_title(raw.get("title") or "")
+            if len(title) < 6:
                 continue
-            try:
-                name, items = fn()
-            except Exception:
+            raw = dict(raw, title=title)
+            scored = score_item(title, raw.get("summary", ""), raw.get("comments", 0),
+                                raw.get("views", 0), raw.get("reactions", 0),
+                                raw.get("published"), now, key)
+            if not scored:
                 continue
-            for it in items:
-                title = clean_title(it.get("title") or "")
-                if len(title) < 8:
-                    continue
-                low = mask_false_positive((title + " " + (it.get("summary") or "")).lower())
-                if any(w in low for w in BLOCK_ALL):
-                    continue
-                cat_scores = {c: sum(w for word, w in ws if kw_hit(word, low)) for c, ws in KEYWORDS.items()}
-                best = max(cat_scores.values() or [0])
-                if best < 4:
-                    continue
-                scored = score_item(title, it.get("summary", ""), it.get("comments", 0),
-                                    it.get("views", 0), it.get("reactions", 0),
-                                    it.get("published"), now, key)
-                if not scored or scored["category"] == "기타":
-                    continue
-                scored["relaxed"] = True
-                candidates.append({
-                    "source_key": key, "source": name, "cap": cap,
-                    "title": title, "url": it.get("url", ""),
-                    "summary": (it.get("summary") or "")[:160],
-                    "published": it["published"].strftime("%Y-%m-%d %H:%M") if it.get("published") else "",
-                    "comments": it.get("comments", 0), "views": it.get("views", 0),
-                    "traffic": it.get("traffic", ""), **scored,
-                })
+            scored["relaxed"] = False
+            if raw.get("url") in previous_urls:
+                scored["score"] = round(scored["score"] - 12, 1)
+            candidates.append(make_candidate(key, name, cap, raw, scored, now))
+            n += 1
+        stats.append({"name": name, "ok": True, "collected": n})
+        log("[OK] %s: %d건" % (name, n))
+    return candidates, stats
 
-    # 중복 제거 + 커뮤니티 썰 우선, 기사는 보충용으로만
-    candidates.sort(key=lambda x: -x["score"])
-    picked, seen_titles, seen_urls, per_source, per_cat = [], set(), set(), {}, {}
-    MAX_ITEMS = 12
-    CAT_CAP = {"부부·가족": 6, "직장·사회": 6, "소비·일상": 4}
-    COMMUNITY_MIN, COMMUNITY_MAX = 6, 9
 
-    def acceptable(c):
+def relax_pass(candidates, now):
+    """후보가 적을 때 커뮤니티만 기준을 조금 풀어 한 번 더 훑는다."""
+    have = {(c["url"], norm_title(c["title"])[:24]) for c in candidates}
+    for key, label, fn, cap in SOURCES:
+        if key in NEWS_SOURCES:
+            continue
+        try:
+            name, items = fn()
+        except Exception:
+            continue
+        for raw in items:
+            title = clean_title(raw.get("title") or "")
+            if len(title) < 8:
+                continue
+            low = mask_false_positive((title + " " + (raw.get("summary") or "")).lower())
+            if any(w in low for w in BLOCK_ALL):
+                continue
+            cat_scores = {c: sum(w for word, w in ws if kw_hit(word, low)) for c, ws in KEYWORDS.items()}
+            best = max(cat_scores.values() or [0])
+            if best < 4:
+                continue
+            if (raw.get("url"), norm_title(title)[:24]) in have:
+                continue
+            scored = score_item(title, raw.get("summary", ""), raw.get("comments", 0),
+                                raw.get("views", 0), raw.get("reactions", 0),
+                                raw.get("published"), now, key)
+            if not scored or scored["category"] == "기타":
+                continue
+            scored["relaxed"] = True
+            candidates.append(make_candidate(key, name, cap, dict(raw, title=title), scored, now))
+    return candidates
+
+
+CAT_CAP = {"부부·가족": 14, "직장·사회": 10, "소비·일상": 8}
+NEWS_CAP = 3
+
+
+def select(candidates, limit, cat_cap=None, cap_scale=1.0, allow_news=True, min_score=0,
+           avoid=None):
+    """점수순으로 중복·출처·장르 상한을 지키며 고른다."""
+    cat_cap = cat_cap or CAT_CAP
+    picked, seen_titles, seen_urls = [], set(), set()
+    per_source, per_cat = {}, {}
+    news_n = 0
+    avoid = avoid or set()
+    for u in avoid:
+        seen_urls.add(u)
+
+    ordered = sorted(candidates, key=lambda x: -x["score"])
+    for c in ordered:
+        if len(picked) >= limit:
+            break
+        if c["category"] == "기타" or c["score"] < min_score:
+            continue
+        if c["source_key"] in NEWS_SOURCES:
+            if not allow_news or news_n >= NEWS_CAP:
+                continue
         nt = norm_title(c["title"])[:24]
-        if not nt or nt in seen_titles or c["url"] in seen_urls or c["category"] == "기타":
-            return False
+        if not nt or nt in seen_titles or c["url"] in seen_urls:
+            continue
         if any(similar(c["title"], p["title"]) for p in picked):
-            return False
-        if per_source.get(c["source_key"], 0) >= c["cap"]:
-            return False
-        if per_cat.get(c["category"], 0) >= CAT_CAP.get(c["category"], 4):
-            return False
-        return True
-
-    def take(c):
-        seen_titles.add(norm_title(c["title"])[:24])
+            continue
+        if per_source.get(c["source_key"], 0) >= max(1, int(round(c["cap"] * cap_scale))):
+            continue
+        if per_cat.get(c["category"], 0) >= cat_cap.get(c["category"], 6):
+            continue
+        seen_titles.add(nt)
         seen_urls.add(c["url"])
         per_source[c["source_key"]] = per_source.get(c["source_key"], 0) + 1
         per_cat[c["category"]] = per_cat.get(c["category"], 0) + 1
-        picked.append(c)
-
-    # 1) 커뮤니티 썰부터 (최대 9건)
-    for c in candidates:
         if c["source_key"] in NEWS_SOURCES:
-            continue
-        if acceptable(c):
-            take(c)
-        if len(picked) >= COMMUNITY_MAX:
-            break
+            news_n += 1
+        picked.append(c)
+    return picked
 
-    # 2) 기사·트렌드로 빈자리 채우기 (최대 12건)
-    for c in candidates:
-        if len(picked) >= MAX_ITEMS:
-            break
-        if c in picked:
-            continue
-        if acceptable(c):
-            take(c)
 
-    # 3) 커뮤니티가 적을 때만 제한을 풀어 더 채운다
-    if len(picked) < COMMUNITY_MIN:
-        for c in candidates:
-            if len(picked) >= MAX_ITEMS:
-                break
-            if c in picked or c["category"] == "기타":
-                continue
-            nt = norm_title(c["title"])[:24]
-            if not nt or nt in seen_titles or c["url"] in seen_urls:
-                continue
-            if any(similar(c["title"], p["title"]) for p in picked):
-                continue
-            take(c)
+def main():
+    now = datetime.now(KST)
+    previous_urls = load_previous_urls(now)
 
-    # 4) 그래도 10건이 안 되면 카테고리 제한까지 풀고 채운다
-    if len(picked) < 10:
-        for c in candidates:
-            if len(picked) >= 10:
-                break
-            if c in picked or c["category"] == "기타":
-                continue
-            nt = norm_title(c["title"])[:24]
-            if not nt or nt in seen_titles or c["url"] in seen_urls:
-                continue
-            if any(similar(c["title"], p["title"]) for p in picked):
-                continue
-            take(c)
+    candidates, stats = collect(now, previous_urls)
+    log("후보 %d건" % len(candidates))
+
+    # 1) 커뮤니티 썰만으로 목표치를 채운다(기사는 뒤로)
+    non_news = [c for c in candidates if c["source_key"] not in NEWS_SOURCES]
+    picked = select(non_news, MAX_ITEMS, allow_news=False, min_score=24)
+
+    # 2) 부족하면 기사·트렌드 보충
+    if len(picked) < TARGET_MIN:
+        picked = select(candidates, MAX_ITEMS, allow_news=True, min_score=24)
+
+    # 3) 그래도 부족하면 점수 문턱을 낮춘다
+    if len(picked) < TARGET_MIN:
+        picked = select(candidates, MAX_ITEMS, allow_news=True, min_score=22)
+
+    # 4) 출처·장르 상한까지 풀어서 채운다
+    if len(picked) < TARGET_MIN:
+        picked = select(candidates, MAX_ITEMS,
+                        cat_cap={k: v + 5 for k, v in CAT_CAP.items()},
+                        cap_scale=1.8, allow_news=True, min_score=18)
+
+    # 5) 후보 자체가 모자라면 기준을 풀어 한 번 더 긁는다
+    if len(picked) < TARGET_MIN:
+        candidates = relax_pass(candidates, now)
+        log("완화 수집 후 후보 %d건" % len(candidates))
+        non_news = [c for c in candidates if c["source_key"] not in NEWS_SOURCES]
+        picked = select(non_news, MAX_ITEMS, allow_news=False, min_score=20)
+        if len(picked) < TARGET_MIN:
+            picked = select(candidates, MAX_ITEMS,
+                            cat_cap={k: v + 8 for k, v in CAT_CAP.items()},
+                            cap_scale=2.5, allow_news=True, min_score=14)
 
     if not picked:
         log("수집된 소재가 없습니다. 기존 radar.json을 유지합니다.")
@@ -745,7 +1049,7 @@ def main():
     # 요약이 없는 카드는 원문 페이지에서 한 줄 설명을 가져와 채운다
     filled = 0
     for c in picked:
-        if filled >= 8:
+        if filled >= 16:
             break
         if c["summary"] and len(c["summary"]) >= 15:
             continue
@@ -755,16 +1059,34 @@ def main():
             filled += 1
         time.sleep(0.2)
 
+    # 본문를 긁어보니 사건·성적 표현이 섞인 글은 빼고 뒤 후보로 메운다
+    def dirty(c):
+        low = (c["title"] + " " + c["summary"]).lower()
+        return any(w in low for w in BLOCK_VULGAR)
+
+    dropped = [c for c in picked if dirty(c)]
+    if dropped:
+        picked = [c for c in picked if not dirty(c)]
+        log("본문 확인 후 제외: %d건" % len(dropped))
+        if len(picked) < TARGET_MIN:
+            seen = {c["url"] for c in picked}
+            extra = select(candidates, MAX_ITEMS, allow_news=True, min_score=16, avoid=seen)
+            for c in extra:
+                if len(picked) >= TARGET_MIN:
+                    break
+                picked.append(c)
+
     picked.sort(key=lambda c: -c["score"])
 
     items = []
     for c in picked:
+        summary = c["summary"] if len(c["summary"] or "") >= 15 else ""
         items.append({
             "id": hashlib.sha1((c["url"] + c["title"]).encode("utf-8")).hexdigest()[:10],
             "title": c["title"],
             "source": c["source"],
             "url": c["url"],
-            "summary": c["summary"] or "원문에서 사연 확인 후 6컷으로 풀어보세요.",
+            "summary": summary or "원문에서 사연 확인 후 6컷으로 풀어보세요.",
             "why": build_why(c),
             "category": c["category"],
             "tags": c["tags"] or ["일상 썰"],
@@ -774,10 +1096,15 @@ def main():
             "score": c["score"],
         })
 
+    cat_count = {}
+    for it in items:
+        cat_count[it["category"]] = cat_count.get(it["category"], 0) + 1
+
     data = {
         "generated_at": now.isoformat(timespec="seconds"),
         "generated_label": now.strftime("%Y-%m-%d %H:%M KST"),
         "count": len(items),
+        "categories": cat_count,
         "sources": stats,
         "items": items,
     }
@@ -785,7 +1112,7 @@ def main():
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
-    log("저장 완료: %s (%d건)" % (OUT_PATH, len(items)))
+    log("저장 완료: %s (%d건 / %s)" % (OUT_PATH, len(items), cat_count))
     return 0
 
 
