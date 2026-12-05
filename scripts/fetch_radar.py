@@ -79,6 +79,8 @@ BLOCK_HEAVY = [
     "중태", "사고사", "익사", "추락", "붕괴", "폭발", "부부관계", "성관계", "유언장",
     "떠난 아빠", "장례", "빈소", "사형", "흉기", "칼부림", "납치", "감금", "폭로",
     "고발", "진정서", "시한", "사체", "변사체", "실족", "투숙", "화상", "중환자",
+    "불륜", "바람피", "외도", "상간", "성범죄", "오피", "싸패", "사이코패스", "나르", "나르시",
+    "이혼소송", "양육권", "위자료", "가스라이팅",
 ]
 BLOCK_POLITICS = [
     "대통령", "국회", "검찰", "탄핵", "선거", "여당", "야당", "정부", "장관", "의원",
@@ -131,6 +133,12 @@ BLOCK_COURT = [
 ]
 BLOCK_ALL = (BLOCK_HEAVY + BLOCK_POLITICS + BLOCK_ENT + BLOCK_MONEY + BLOCK_MEDIA
              + BLOCK_TECH + BLOCK_VULGAR + BLOCK_SPORTS + BLOCK_COURT)
+# 본문 요약은 점수를 매긴 뒤에 채워지므로, 그때 한 번 더 보는 목록
+# (불륜·성·이혼소송 + 기존 성적 표현만 — 사건 단어까지 넣으면 멀쩡한 사연이 빠진다)
+BLOCK_AFTER_SUMMARY = BLOCK_VULGAR + [
+    "불륜", "바람피", "외도", "상간", "성범죄", "오피", "싸패", "사이코패스", "나르", "나르시",
+    "이혼소송", "양육권", "위자료", "가스라이팅",
+]
 
 # ── 썰 신호 ─────────────────────────────────────────────────────────
 SIGN_FIRST_PERSON = ["내가 ", "나는 ", "나도 ", "우리 ", "우리집", "저는 ", "제가 ",
@@ -142,6 +150,8 @@ SIGN_REACTION = ["ㅋㅋ", "ㅎㅎ", "ㄷㄷ", "웃기", "웃겨", "웃김", "�
                  "빡치", "빡침", "열받", "어처구니", "당황", "레전드", "실화"]
 SIGN_TWIST = ["알고보니", "결국", "근데", "그런데", "반전", "그래서", "결말", "알고 보니"]
 SIGN_ASK = ["조언", "어떻게", "어때", "맞나", "인가요", "할까요", "궁금", "고민"]
+SIGN_DAD = ["와이프가", "와이프한테", "아내가", "아내한테", "마누라", "집사람", "애들이",
+            "아들이", "아들놈", "딸이", "쌍둥이", "아빠가", "아빠한테", "우리 애"]
 
 # 짧은 키워드가 다른 단어 안에서 잡히는 오탐 방지 (아이브·아이템 등)
 MASK_WORDS = ["아이브", "아이유", "아이폰", "아이템", "아이돌", "아이콘", "아이스",
@@ -166,10 +176,10 @@ STORY_WORDS = [("썰", 5), ("사연", 5), ("실화", 4), ("어이없", 5), ("황
 
 # 1인칭 썰이 터지는 커뮤니티에 가산점 (기사보다 위)
 SOURCE_BIAS = {
-    "pann_life": 9.0, "pann_total": 7.0, "pann_marry": 10.0, "pann_couple": 10.0,
-    "pann_work": 9.0, "pann_parenting": 10.0, "pann_40": 9.0,
-    "ppomppu_free": 8.0, "ppomppu_humor": 4.0, "clien": 8.0, "bobae": 7.0,
-    "bobae_humor": 6.0, "cook82": 9.0, "dcbest": 5.0,
+    "pann_life": 9.0, "pann_total": 7.0, "pann_marry": 2.0, "pann_couple": 2.0,
+    "pann_work": 9.0, "pann_parenting": 6.0, "pann_40": 9.0,
+    "ppomppu_free": 8.0, "ppomppu_humor": 7.0, "clien": 8.0, "bobae": 7.0,
+    "bobae_humor": 7.0, "cook82": 3.0, "dcbest": 5.0,
     "gnews": -6.0, "trends": -12.0,
 }
 NEWS_SOURCES = {"gnews", "trends"}
@@ -716,7 +726,8 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
     rc, _ = count_signals(low, SIGN_REACTION, 2, 6)
     tw, _ = count_signals(low, SIGN_TWIST, 2, 4)
     ask, _ = count_signals(low, SIGN_ASK, 3, 6)
-    signal = fp + sp + rc + tw + ask
+    dad, _ = count_signals(low, SIGN_DAD, 3, 9)
+    signal = fp + sp + rc + tw
     if "?" in title:
         signal += 2
 
@@ -742,6 +753,13 @@ def score_item(title, summary, comments, views, reactions, published, now, sourc
     score += min(comments, 300) / 12.0
     score += min(views, 30000) / 5000.0
     score += min(reactions or 0, 100) / 10.0
+    # 40대 아빠 쪽 시점(우리 집 썰)에 힘을 싣고, 조언 구하는 글은 낮춘다
+    score += dad
+    score += rc * 0.8
+    score -= ask * 1.5
+    # 아내 시점 하소연(남편·시댁 이야기)은 트원스파파 화자와 맞지 않는다
+    if dad == 0 and re.search(r"남편이|남편은|남편한테|남편 |시댁|시어머니|시누이", title):
+        score -= 8
     if published:
         hours = (now - published).total_seconds() / 3600.0
         if hours <= 6:
@@ -1068,10 +1086,10 @@ def main():
             filled += 1
         time.sleep(0.2)
 
-    # 본문를 긁어보니 사건·성적 표현이 섞인 글은 빼고 뒤 후보로 메운다
+    # 본문를 긁어보니 불륜·성적 표현이 섞인 글은 빼고 뒤 후보로 메운다
     def dirty(c):
         low = (c["title"] + " " + c["summary"]).lower()
-        return any(w in low for w in BLOCK_VULGAR)
+        return any(w in low for w in BLOCK_AFTER_SUMMARY)
 
     dropped = [c for c in picked if dirty(c)]
     if dropped:
@@ -1083,6 +1101,12 @@ def main():
             for c in extra:
                 if len(picked) >= TARGET_MIN:
                     break
+                if dirty(c):
+                    continue
+                if any(similar(c["title"], p["title"])
+                       or norm_title(c["title"])[:24] == norm_title(p["title"])[:24]
+                       for p in picked):
+                    continue
                 picked.append(c)
 
     picked.sort(key=lambda c: -c["score"])
